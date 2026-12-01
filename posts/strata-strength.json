@@ -199,6 +199,30 @@
 			"model": "jev-1.14.0"
 		},
 		{
+			"from": "20261201-korekawa-jomon-site",
+			"to": "20260913-cultural-preservation",
+			"strength": 0.47,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261201-korekawa-jomon-site",
+			"to": "implementation-hyperstrata",
+			"strength": 0.36,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261201-korekawa-jomon-site",
+			"to": "sapporo-hachinohe-aomori",
+			"strength": 0.61,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261201-korekawa-jomon-site",
+			"to": "went-to-special-exhibition",
+			"strength": 0.31,
+			"model": "jev-1.14.0"
+		},
+		{
 			"from": "36th-birthday-party",
 			"to": "2024-week1",
 			"strength": 0.94,
