@@ -1,0 +1,446 @@
+{
+	"title": "面接授業で是川遺跡に行った",
+	"slug": "20261201-korekawa-jomon-site",
+	"status": "published",
+	"visibility": "public",
+	"tags": [
+		"たねのぶの話"
+	],
+	"excerpt": "放送大学の面接授業で訪れた是川縄文遺跡、一王寺遺跡の捨て場とミネルヴァ論争の記念碑、館鼻岸壁朝市、是川縄文館の漆製品と合掌土偶の話をしました。",
+	"featured": false,
+	"published_at": "2026-12-01T11:39:22.000Z",
+	"updated_at": "2026-12-01T11:39:22.000Z",
+	"lexical": {
+		"root": {
+			"children": [
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "放送大学の面接授業で八戸にある是川縄文遺跡に行った。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "以前に1度来たことがあるので2度目。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "縄文時代研究の授業に来ると毎回様々な分野の最新の研究の成果を知ることができて面白い。縄文研究は本質的には確かな答えを出しようがない永遠の問いに対してあらゆる科学分野を組み合わせて迫ろうとする総合格闘技みたいなものだ。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "今回は座学も複数の研究者が担当されていて、各回ごとかなり詳細に詰め込んでもらったようなもので面白かったし、是川縄文館の展示資料だけでなく遺跡の実地見学もできて遺跡のスケールを肌で感じることもできたいい授業だった。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "是川縄文館から少し歩いた一王寺遺跡は土器などの捨て場になっており、それらは沢を完全に埋め尽くすほどで最大2.5mほどにもなる。これらの地層の上に現代の地層が数cmあるだけで、現代に私たちが見ることのできる地形は是川の地の縄文人たちの活動が作り上げたものだという。東京の夢の島のようだ。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/E23FCFBB-F3E5-4037-BF42-FE40C1A2AEBC_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/42AAFE29-2FF4-497E-8839-C28D23009B1B_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "遺跡にはミネルヴァ論争に関係する記念碑があった。この地を含めた数箇所で亀ヶ岡式土器と宋銭が同時に出土したので、東北では鎌倉時代まで縄文文化が存続していたとする、現代の知識でいうとすごい発想に思える主張だ。論争の相手になった山内清男の土器編年による時代整理は縄文時代の理解に大きく貢献したのだなとわかるエピソードだった。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/EC29DE29-DA18-4287-9153-546F30C9CFD3_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "世界遺産登録を受けて当時の様子の伝わる環境が作られているそうで、ここでは当時の沢を作っている様子を見学できた。この公園に水さらし場や当時の植物を植えていくらしい。完成したらまた来てみたい。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/BA515AA9-FA1A-4FD9-8879-DC09D8DA869D_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "1日目は漁港に車中泊してそのまま館鼻岸壁朝市を迎えて2日目スタート。朝から死ぬほど食べた。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/F69FFAB4-E8AB-4E44-8BAA-EADBCDE5A3BF_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "2日目は是川縄文館の展示品を解説付きで見学。低湿地遺跡で木製品・植物製品などが多く残っているのが特徴で、そのおかげで漆製品が多く出土している特徴的な遺跡になっている。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "通常の遺跡だと杭そのものは腐ってなくなり杭の跡だけになることが多いが、是川では杭そのものが見つかって、その杭に等間隔に線が引いてあるものがあるようだ。自分の家でも床をはがしたときに墨が引かれていたりメモが書かれていたりするとこれを作った人がいるのだなぁという思いに浸ることがあるが、同じようなものが数千年経っていても起こるのは感動する。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "是川の縄文人は漆を素手で扱っていたようで、漆が指についた状態で黒い部分に触れてしまって指紋が残っている遺物などもあって面白かった。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/E9069366-BC2B-47BB-BB87-70BAD66A6E1E_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "漆を使っていることからも当時の人々の技術力の高さが伝わってくる。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/84EBDB6F-60F2-4970-B047-79354976D4C7_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/BCE536D5-AB3E-49A2-AAC9-4E51B63214D6_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/6F582603-3A73-4223-BF07-47DAEFB82D40_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "この櫛はX線写真で見ると1本1本を紐で縛ってその上から漆で固めているらしい。こういうところとかは解説がないとなかなか気づけない。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/A95DF5AD-38BA-42BA-AD00-6B44882F6052_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "漆が塗られているのは出土遺物の4%程度だそうで、特別な用途のものなのだろう。湿った大地から出土したときはもっと鮮明な赤らしい。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/FB11DBE1-BA2B-4972-951B-F3A22A6844D6_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "国宝の合掌土偶と久々に対面。坐産をイメージしているという説は聞いていたが、顔のシワは刺青をイメージしたのではないかとか女性器がちゃんと表現されているとかは知らなかった。この部屋に来ると毎回どうやって写真を撮るかに必死になっててなかなか観察できてないなーと思った。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/6129395F-BC4F-461B-93A3-A43DF64D0FAC_1_105_c.jpeg",
+					"width": 1086,
+					"height": 724,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [],
+					"direction": null,
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				}
+			],
+			"direction": "ltr",
+			"format": "",
+			"indent": 0,
+			"type": "root",
+			"version": 1
+		}
+	}
+}
