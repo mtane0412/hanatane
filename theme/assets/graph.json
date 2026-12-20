@@ -1,6 +1,50 @@
 {
   "posts": [
     {
+      "slug": "20261220-getting-cold",
+      "title": "寒くなってきた",
+      "url": "https://hanatane.net/20261220-getting-cold/",
+      "publishedAt": "2026-12-20T13:23:05.000Z",
+      "refs": [],
+      "inferredRefs": [
+        {
+          "slug": "first-hunt",
+          "type": "continues",
+          "reason": "初めて罠で鹿を捕まえて解体を見せてもらった記事の続きで、命を奪う場面の経験を重ねて単独の罠猟もやっていけると考え、獲物の肉を食べ解体の練習を課題にしている。",
+          "strength": 0.75
+        },
+        {
+          "slug": "window-film",
+          "type": "continues",
+          "reason": "飼い猫ミケのストレス対策を書いた記事に続く同じ猫の近況で、冬に布団で寝るようになり体つきが丸くなったことを報告している。",
+          "strength": 0.56
+        },
+        {
+          "slug": "1x4-cat-tower",
+          "type": "revisits",
+          "reason": "猫が柱や建具を傷つける対策に爪とぎを自作した記事から、猫に破られた障子を猫対策の素材で張り替えるという形で同じ課題に戻っている。",
+          "strength": 0.55
+        },
+        {
+          "slug": "xiaomi-pet-feeder-with-ha-n8n",
+          "type": "continues",
+          "reason": "Xiaomiの自動給餌器で猫の食事を記録する仕組みを作った記事の続きで、その統計から1日平均80gを食べていると把握し給餌量を判断している。",
+          "strength": 0.69
+        }
+      ],
+      "summary": "大船渡が冬の気温になった時期の近況。猫は布団で寝るようになって丸くなり、自動給餌器の統計で1日平均80gを完食しているため量を据え置いている。猫に破られた障子を、高価なワーロンシートではなくアサヒペンのプラスチック障子で張り替え、両面テープで綺麗に貼るには場数が要ると感じた。もらったキウイをジャムにし、冷凍庫の鹿とイノシシの肉を消化する食生活では背ロースがうまいとする。単独の罠猟は億劫だったが、何度も命を奪う場面を経験してやっていけると考え、内臓出しや丸ごとの解体を練習したいと締める。",
+      "icon": "journal",
+      "annotator": "claude-opus-5-5",
+      "annotatedAt": "2026-12-20T13:23:36Z",
+      "paneCol": 1,
+      "paneLanes": {
+        "first-hunt": 0,
+        "window-film": 2,
+        "1x4-cat-tower": 3,
+        "xiaomi-pet-feeder-with-ha-n8n": 5
+      }
+    },
+    {
       "slug": "20261201-korekawa-jomon-site",
       "title": "面接授業で是川遺跡に行った",
       "url": "https://hanatane.net/20261201-korekawa-jomon-site/",
@@ -190,8 +234,8 @@
       "paneLanes": {
         "implementation-hyperstrata": 1,
         "hyperstrata": 0,
-        "why-ghost": 7,
-        "writing-gap": 0
+        "why-ghost": 0,
+        "writing-gap": 7
       }
     },
     {
@@ -229,7 +273,7 @@
       "paneLanes": {
         "hyperstrata": 1,
         "went-to-special-exhibition": 7,
-        "writing-gap": 0
+        "writing-gap": 7
       }
     },
     {
@@ -873,7 +917,7 @@
       "annotatedAt": "2026-09-10T04:52:12Z",
       "paneCol": 1,
       "paneLanes": {
-        "most-influential-studies": 5
+        "most-influential-studies": 6
       }
     },
     {
@@ -899,7 +943,7 @@
       "paneCol": 4,
       "paneLanes": {
         "ghost-mailgun-setup": 4,
-        "why-ghost": 6
+        "why-ghost": 5
       }
     },
     {
@@ -1652,7 +1696,7 @@
       "annotatedAt": "2026-09-10T04:51:53Z",
       "paneCol": 2,
       "paneLanes": {
-        "road-to-master-from-scratch": 4
+        "road-to-master-from-scratch": 3
       }
     },
     {
@@ -1839,8 +1883,8 @@
       "annotatedAt": "2026-09-10T04:52:10Z",
       "paneCol": 1,
       "paneLanes": {
-        "reflection-2023": 2,
-        "progress-of-tanehouse": 0
+        "reflection-2023": 1,
+        "progress-of-tanehouse": 3
       }
     },
     {
@@ -1849,7 +1893,6 @@
       "url": "https://hanatane.net/reflection-2023/",
       "publishedAt": "2023-12-31T14:37:22.000Z",
       "refs": [
-        "start-blogging-in-2023",
         "tanehouse-2023"
       ],
       "inferredRefs": [
@@ -1879,13 +1922,12 @@
       "icon": "journal",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 2,
+      "paneCol": 1,
       "paneLanes": {
-        "start-blogging-in-2023": 3,
-        "tanehouse-2023": 2,
+        "tanehouse-2023": 1,
         "writing-gap": 0,
-        "why-ghost": 6,
-        "progress-of-tanehouse": 0
+        "why-ghost": 0,
+        "progress-of-tanehouse": 3
       }
     },
     {
@@ -1906,9 +1948,9 @@
       "icon": "tech",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 1,
+      "paneCol": 2,
       "paneLanes": {
-        "created-a-garbage-classification-ai": 0
+        "created-a-garbage-classification-ai": 3
       }
     },
     {
@@ -1922,7 +1964,7 @@
       "icon": "tech",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 1,
+      "paneCol": 2,
       "paneLanes": {}
     },
     {
@@ -1936,7 +1978,7 @@
       "icon": "tech",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 1,
+      "paneCol": 2,
       "paneLanes": {}
     },
     {
@@ -1956,9 +1998,9 @@
       "icon": "journal",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 1,
+      "paneCol": 2,
       "paneLanes": {
-        "road-to-master-from-scratch": 1
+        "road-to-master-from-scratch": 2
       }
     },
     {
@@ -1988,11 +2030,11 @@
       "icon": "game",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 1,
+      "paneCol": 2,
       "paneLanes": {
-        "street-fighter6": 0,
-        "ranked-match-diary": 0,
-        "progress-of-tanehouse": 1
+        "street-fighter6": 3,
+        "ranked-match-diary": 3,
+        "progress-of-tanehouse": 2
       }
     },
     {
@@ -2017,10 +2059,10 @@
       "icon": "house",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:52:10Z",
-      "paneCol": 1,
+      "paneCol": 2,
       "paneLanes": {
-        "tanehouse-2023": 2,
-        "ranked-match-diary": 1
+        "tanehouse-2023": 1,
+        "ranked-match-diary": 2
       }
     },
     {
@@ -2045,7 +2087,7 @@
       "icon": "house",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 2,
+      "paneCol": 1,
       "paneLanes": {
         "announcement202307": 2,
         "ranked-match-diary": 1
@@ -2081,12 +2123,6 @@
       "refs": [],
       "inferredRefs": [
         {
-          "slug": "start-blogging-in-2023",
-          "type": "updates",
-          "reason": "開設時に掲げた毎週月曜更新の方針を、水曜投稿への試験移行という形で改めている。",
-          "strength": 0.87
-        },
-        {
           "slug": "i-hate-multitask",
           "type": "continues",
           "reason": "前号で触れていた退去・引っ越し準備が過熱し、その結果として休載と投稿日変更に至った続報。"
@@ -2098,7 +2134,6 @@
       "annotatedAt": "2026-09-10T04:51:15Z",
       "paneCol": 1,
       "paneLanes": {
-        "start-blogging-in-2023": 3,
         "i-hate-multitask": 1
       }
     },
@@ -2127,7 +2162,7 @@
       "paneCol": 1,
       "paneLanes": {
         "diet-declaration-2023": 2,
-        "street-fighter6": 0
+        "street-fighter6": 2
       }
     },
     {
@@ -2227,7 +2262,7 @@
       "annotatedAt": "2026-09-10T04:51:15Z",
       "paneCol": 1,
       "paneLanes": {
-        "why-ghost": 6
+        "why-ghost": 0
       }
     },
     {
@@ -2294,7 +2329,6 @@
       "refs": [
         "expectation-control",
         "most-influential-studies",
-        "start-blogging-in-2023",
         "went-to-special-exhibition",
         "why-ghost"
       ],
@@ -2303,13 +2337,12 @@
       "icon": null,
       "annotator": null,
       "annotatedAt": null,
-      "paneCol": 4,
+      "paneCol": 2,
       "paneLanes": {
-        "expectation-control": 4,
-        "most-influential-studies": 2,
-        "start-blogging-in-2023": 3,
-        "went-to-special-exhibition": 5,
-        "why-ghost": 6
+        "expectation-control": 2,
+        "most-influential-studies": 4,
+        "went-to-special-exhibition": 3,
+        "why-ghost": 1
       }
     },
     {
@@ -2332,9 +2365,9 @@
       "icon": "journal",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 2,
+      "paneCol": 4,
       "paneLanes": {
-        "went-to-special-exhibition": 5
+        "went-to-special-exhibition": 3
       }
     },
     {
@@ -2348,7 +2381,7 @@
       "icon": "journal",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 4,
+      "paneCol": 2,
       "paneLanes": {}
     },
     {
@@ -2362,7 +2395,7 @@
       "icon": null,
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 5,
+      "paneCol": 3,
       "paneLanes": {}
     },
     {
@@ -2371,35 +2404,12 @@
       "url": "https://hanatane.net/why-ghost/",
       "publishedAt": "2023-04-02T22:00:08.000Z",
       "refs": [],
-      "inferredRefs": [
-        {
-          "slug": "start-blogging-in-2023",
-          "type": "continues",
-          "reason": "開設挨拶の2本目として、そこで予告した有料メンバーシップ運用の具体的な選定理由を報告する続報。",
-          "strength": 0.8
-        }
-      ],
+      "inferredRefs": [],
       "summary": "ブログプラットフォームにGhostを選んだ理由を説明する記事。最重視した条件は、保守に手を取られず書くことに集中できるフルマネージドであることと、ターゲティング広告を載せずメンバーシップモデルで運用できることの2点である。候補のnote、Medium、Substackは、トップページのUI、日本人ユーザーの少なさ、英語UI、日本にニュースレター文化がないことなどを理由に見送った。Ghostは月額料金が高く最安のStarterプランは機能が限られるが、月額5ドルのpaid member2人で費用を賄えることや、制限が「小さく始める」ことに作用する点をむしろ利点と捉えた。公開後すぐ有料メンバーが付いたと報告して終わる。",
       "icon": "tech",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 6,
-      "paneLanes": {
-        "start-blogging-in-2023": 3
-      }
-    },
-    {
-      "slug": "start-blogging-in-2023",
-      "title": "2023年だけどブログを始めます",
-      "url": "https://hanatane.net/start-blogging-in-2023/",
-      "publishedAt": "2023-03-26T12:31:37.000Z",
-      "refs": [],
-      "inferredRefs": [],
-      "summary": "ブログ『はなしのタネ』開設の挨拶記事。筆者の種延真之は広島出身で東京を経て岩手県大船渡市に住み、放送大学で心理学を学びつつ正社員の仕事、個人のECサイト運営、地域の水産加工会社の手伝いを掛け持ちしていると自己紹介する。以前のブログは引きこもり期に止めたが、人との交流が増えたため自分の考えを文章で置く場所として再開する。想定読者は知り合いで、日常で誰かに話したいことを書き、毎週月曜に1本更新することを目標に掲げる。広告なしで運用するため有料メンバーシップを用意し、paid member向けに月1本の記事を出す方針を示し、Subscribeによる購読を呼びかけて終わる。",
-      "icon": "journal",
-      "annotator": "claude-sonnet-5",
-      "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 3,
+      "paneCol": 1,
       "paneLanes": {}
     }
   ]
