@@ -1,0 +1,196 @@
+{
+	"title": "寒くなってきた",
+	"slug": "20261220-getting-cold",
+	"status": "published",
+	"visibility": "public",
+	"tags": [
+		"たねのぶの話",
+		"猫の話",
+		"狩猟"
+	],
+	"excerpt": "布団で寝るようになったネコ、プラスチック障子への張り替え、もらったキウイのジャム、冷凍庫の獣肉と単独罠猟について話しました。",
+	"featured": false,
+	"published_at": "2026-12-20T13:23:05.000Z",
+	"updated_at": "2026-12-20T13:23:05.000Z",
+	"lexical": {
+		"root": {
+			"children": [
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "大船渡もすっかり冬の気温になってネコが布団に入って寝るようになった。最近はずいぶん丸々となっててかわいい。自動給餌器の統計によると今は平均80g/日は食べているらしく、少し多めだが完食しているのでそのまま与え続けるようにしている。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/IMG_8796.jpeg",
+					"width": 5712,
+					"height": 4284,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "ネコも寒そうなので暖房をつけたやりたいが、障子が破られまくっているのでまずは張り替えることにした。猫対策を考えるとワーロンシートというのが最上級らしいが値段も最上級だったのでアサヒペンのプラスチック障子で張り替え。両面テープで簡単と謳っているが普通に難しく、綺麗に貼れるようになるまで場数が必要そうだった。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/IMG_8799.jpeg",
+					"width": 5712,
+					"height": 4284,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/IMG_8809.jpeg",
+					"width": 5712,
+					"height": 4284,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "キウイを大量にもらったのでジャムにしてみた。田舎はもらったものをちゃんと処理できるスキルを身につけていく必要を感じている。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/IMG_8790.jpeg",
+					"width": 3024,
+					"height": 4032,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "最近はひたすら冷凍庫の獣の肉を消化し続けていく食生活になっている。その中でも鹿もイノシシも背ロースがうまい。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/IMG_8803.jpeg",
+					"width": 4032,
+					"height": 3024,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [
+						{
+							"detail": 0,
+							"format": 0,
+							"mode": "normal",
+							"style": "",
+							"text": "単独罠猟は雄鹿やイノシシがかかったときの対応などを考えると色々と億劫になっていたが、何度も命を奪う場面を経験できたのでやっていけると思う。山賊バラシ中心だったので、内蔵出して丸ごと解体をもう少し練習したい。",
+							"type": "extended-text",
+							"version": 1
+						}
+					],
+					"direction": "ltr",
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				},
+				{
+					"type": "image",
+					"version": 1,
+					"src": "https://hanatane.net/content/images/2026/12/IMG_8807.jpeg",
+					"width": 4032,
+					"height": 3024,
+					"title": "",
+					"alt": "",
+					"caption": "",
+					"cardWidth": "regular",
+					"href": ""
+				},
+				{
+					"children": [],
+					"direction": null,
+					"format": "",
+					"indent": 0,
+					"type": "paragraph",
+					"version": 1
+				}
+			],
+			"direction": "ltr",
+			"format": "",
+			"indent": 0,
+			"type": "root",
+			"version": 1
+		}
+	}
+}

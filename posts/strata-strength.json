@@ -223,6 +223,30 @@
 			"model": "jev-1.14.0"
 		},
 		{
+			"from": "20261220-getting-cold",
+			"to": "1x4-cat-tower",
+			"strength": 0.5,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261220-getting-cold",
+			"to": "first-hunt",
+			"strength": 0.76,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261220-getting-cold",
+			"to": "window-film",
+			"strength": 0.5,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261220-getting-cold",
+			"to": "xiaomi-pet-feeder-with-ha-n8n",
+			"strength": 0.67,
+			"model": "jev-1.14.0"
+		},
+		{
 			"from": "36th-birthday-party",
 			"to": "2024-week1",
 			"strength": 0.94,
