@@ -3,15 +3,16 @@
  *
  * OGP画像のリアルタイムプレビューを表示し、ダウンロード機能を提供します。
  * html-to-imageライブラリを使用してHTML要素を画像に変換します。
- * BudouXを使用して日本語テキストの自然な改行を実現します。
+ * デザインは事前生成と同じ `src/og/layout.tsx` を使い、自動生成の画像と見た目を揃えます。
  */
 
 import { Download } from "lucide-react";
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
-import { loadDefaultJapaneseParser } from "budoux";
+import { buildOgpElement } from "@/og/layout";
+import { layoutTitle } from "@/og/title";
 import type { OgpConfig } from "@/types/ogp";
-import { getOgpSize, GRADIENT_PRESETS } from "@/types/ogp";
+import { getOgpSize } from "@/types/ogp";
 
 interface OgpPreviewProps {
 	/** OGP設定 */
@@ -32,28 +33,6 @@ export default function OgpPreview({ config }: OgpPreviewProps) {
 
 	// 設定から画像サイズを取得
 	const { width, height } = getOgpSize(config);
-
-	/**
-	 * BudouXを使用して日本語テキストを自然な改行位置で分割
-	 * ユーザーが入力した改行（\n）を<br>タグに変換し、
-	 * 改行位置にwbrタグを挿入することで、ブラウザが適切に改行できるようにする
-	 */
-	const formattedTitle = useMemo(() => {
-		const title = config.articleTitle || "記事タイトル";
-		const parser = loadDefaultJapaneseParser();
-
-		// 改行文字で分割し、各行をBudouXで処理してから<br>で結合
-		const lines = title.split("\n");
-		return lines
-			.map((line) => {
-				// 各行をBudouXで分割し、各フレーズをspanで囲み、間にwbrを挿入
-				const chunks = parser.parse(line);
-				return chunks
-					.map((chunk) => `<span style="display:inline-block">${chunk}</span>`)
-					.join("<wbr>");
-			})
-			.join("<br>");
-	}, [config.articleTitle]);
 
 	/**
 	 * OGP画像をPNGとしてダウンロード
@@ -89,69 +68,28 @@ export default function OgpPreview({ config }: OgpPreviewProps) {
 	const previewWidth = width * scale;
 	const previewHeight = height * scale;
 
-	// 選択されたグラデーションカラー設定を取得
-	const gradientConfig = GRADIENT_PRESETS[config.gradientColor];
+	// 改行が多すぎる題は画像に収まらない。入力中に画面ごと落ちないよう、ここで知らせる
+	const title = config.articleTitle || "記事タイトル";
+	try {
+		layoutTitle(title);
+	} catch {
+		return (
+			<p role="alert" className="text-sm text-red-700">
+				タイトルが画像に収まりません。改行か文字数を減らしてください。
+			</p>
+		);
+	}
 
-	// OGP画像のコンテンツをレンダリングする関数
-	const renderOgpContent = () => (
-		<div
-			className={`relative overflow-hidden h-full ${gradientConfig.baseGradient}`}
-		>
-			{/* 背景装飾 - 動的なグラデーション効果 */}
-			{gradientConfig.decorations.map((decoration) => (
-				<div
-					key={`${config.gradientColor}-${decoration}`}
-					className={`absolute inset-0 ${decoration}`}
-				/>
-			))}
-
-			{/* 白い角丸コンテンツボックス */}
-			<div className="relative flex h-full items-center justify-center p-16">
-				<div
-					className="flex h-full w-full flex-col justify-between rounded-3xl bg-white p-12 shadow-2xl"
-					style={{ fontFamily: '"LINE Seed JP", sans-serif' }}
-				>
-					{/* 記事タイトル */}
-					<div className="flex-1">
-						<h1
-							className="text-6xl font-bold leading-tight text-gray-900"
-							style={{
-								wordBreak: "break-word",
-								overflowWrap: "break-word",
-							}}
-							// biome-ignore lint/security/noDangerouslySetInnerHtml: BudouXで生成された安全なHTMLを使用
-							dangerouslySetInnerHTML={{ __html: formattedTitle }}
-						/>
-					</div>
-
-					{/* 下部エリア: 著者情報とサイト名 */}
-					<div className="flex items-end justify-between">
-						{/* 著者情報 */}
-						<div className="flex items-center gap-6">
-							{/* 著者アイコン */}
-							<img
-								src={config.authorIconUrl || "/default_icon512.png"}
-								alt={config.authorName}
-								className="size-24 rounded-full border-4 border-gray-100 object-cover shadow-md"
-							/>
-
-							{/* 著者名 */}
-							<span className="text-3xl font-semibold text-gray-700">
-								{config.authorName || "著者名"}
-							</span>
-						</div>
-
-						{/* サイト名 */}
-						<div className="text-right">
-							<div className="text-4xl font-bold text-gray-700">
-								{config.siteName || "サイト名"}
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	);
+	// 表示用と画像化用の 2 か所に同じ内容を描く
+	const renderOgpContent = () =>
+		buildOgpElement(
+			{ title },
+			{
+				logo: "/logo.png",
+				authorIcon: config.authorIconUrl || "/default_icon512.png",
+			},
+			height,
+		);
 
 	return (
 		<div className="space-y-4">

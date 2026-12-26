@@ -85,12 +85,14 @@ Tailwind CSS v4を使用しています。Viteプラグイン（`@tailwindcss/vi
 
 ## OGP 画像生成エンドポイント（`/og`）
 
-`GET /og?title=...&site=...&author=...&gradient=...` で 1200x630 の PNG を返すサーバールートです。Ghost テーマ側から `og:image` として参照する用途を想定しています。
+`GET /og?title=...` で 1200x630 の PNG を返すサーバールートです。Ghost テーマ側から `og:image` として参照する用途を想定しています。
 
 - ルート: `src/routes/og.tsx`（`createFileRoute` の `server.handlers.GET`）
-- パラメータ解析: `src/og/params.ts`（`title` 必須、`gradient` は `src/types/ogp.ts` のプリセット名のみ受け付け、不正値は 400）
-- レンダリング: `src/og/render.tsx`（Satori で JSX → SVG、resvg で SVG → PNG）、レイアウトは `src/og/layout.tsx`
-- フォント: `public/fonts/LINESeedJP_OTF_Bd.otf`（Satori は woff2 を読めないため OTF を使用）。Workers では `ASSETS` バインディング経由で取得し、モジュール単位でキャッシュする
+- パラメータ解析: `src/og/params.ts`（`title` 必須、不正値は 400。以前のデザインの `site`・`author`・`gradient` は無視する）
+- レンダリング: `src/og/render.tsx`（Satori で JSX → SVG、resvg で SVG → PNG）、レイアウトは `src/og/layout.tsx`（画像作成ツールのプレビューも同じ部品を描画する）
+- デザイン: 白地に黒、左上にロゴ、右上に著者アイコン、その下に大きな題。`theme/DESIGN.md` の決めごとに合わせ、色分けはしない。下端は X が題を重ねるため空ける
+- 題の組版: `src/og/title.ts`（題の長さから文字の大きさを選び、BudouX の文節で改行して行の長さを揃える）
+- フォント: `public/fonts/MPLUS2-Bold.ttf`（M PLUS 2、SIL OFL 1.1、Google Fonts 配布の静的フォント。Satori は woff2 を読めないため TTF を使用）。Workers では `ASSETS` バインディング経由で取得し、モジュール単位でキャッシュする
 - wasm: Cloudflare Workers では実行時バイト列から wasm をコンパイルできないため、`satori/yoga.wasm` と `@resvg/resvg-wasm/index_bg.wasm` を素インポートして `WebAssembly.Module` として渡す（型宣言は `src/wasm.d.ts`）
 
 ### 依存バージョンの固定理由
@@ -106,12 +108,13 @@ Tailwind CSS v4を使用しています。Viteプラグイン（`@tailwindcss/vi
 
 `/og` の実行時レンダリングは Workers 無料プランの CPU 上限（10ms）を超えるため、本番運用は事前生成方式です。GitHub Actions（リポジトリルートの `.github/workflows/sync-og-images.yml`、15 分おき + 手動）が Ghost Admin API で「公開済み・feature_image なし・og_image なし」の記事を取得し、PNG を生成して images/upload にアップロードし、記事の `og_image` に設定します。`ghost_head` は `og_image` を最優先で使うため、テーマ側の変更は不要です。
 
-- 対象選定・配色決定: `src/og/sync/plan.ts`（記事のタグ（`posts/tags.json` の統制語彙）からグラデーションを選ぶ。対応表は `TAG_GRADIENTS`。対応するタグが無い記事は slug の FNV-1a ハッシュで決定的に選び、ログに残す）
+- 対象選定: `src/og/sync/plan.ts`（未設定の記事。作り直しでは、この処理が生成した `og-*.png` が付いた記事だけを選び、手作りの画像は上書きしない）
 - Admin API クライアント: `src/og/sync/ghost-admin.ts`（JWT 生成、記事取得、画像アップロード、og_image 更新）
 - 実行フロー: `src/og/sync/run.ts`（失敗時は例外で停止し、暗黙にスキップしない）
 - Node 用資源ローダー: `src/og/resources-node.ts`
 - 必要な Secrets: `GHOST_ADMIN_API_URL`、`GHOST_ADMIN_API_KEY`（deploy-theme と共通）
 - ローカル実行: `GHOST_ADMIN_API_URL=... GHOST_ADMIN_API_KEY=... pnpm sync:og -- --dry-run`
+- デザインを変えたときの作り直し: Actions の手動実行で `regenerate` を選ぶ（スクリプトでは `--regenerate`）。先に `dry_run` も選んで対象を確かめる。差し替え前の画像は Ghost に残り、その URL は実行ログに出るため、設定し直せば戻せる
 
 ## Ghost Webhook 中継（`/webhooks/ghost`）
 

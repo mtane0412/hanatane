@@ -1,9 +1,9 @@
 /**
  * OGP 画像生成エンドポイント（サーバールート）
  *
- * `GET /og?title=...&site=...&author=...&gradient=...` で PNG を返します。
+ * `GET /og?title=...` で PNG を返します。
  * Ghost テーマ側はこの URL を `og:image` に指定して利用します。
- * フォントと著者アイコンは静的アセット（ASSETS バインディング）から読み込み、
+ * フォント・ロゴ・著者アイコンは静的アセット（ASSETS バインディング）から読み込み、
  * モジュール単位でキャッシュします。
  */
 
@@ -16,7 +16,10 @@ import { renderOgpPng } from "@/og/render";
 import type { OgpRenderResources } from "@/og/resources";
 
 /** 静的アセット内のフォントファイルパス */
-const FONT_PATH = "/fonts/LINESeedJP_OTF_Bd.otf";
+const FONT_PATH = "/fonts/MPLUS2-Bold.ttf";
+
+/** 静的アセット内のロゴのパス */
+const LOGO_PATH = "/logo.png";
 
 /** 静的アセット内の著者アイコンパス */
 const AUTHOR_ICON_PATH = "/default_icon512.png";
@@ -49,9 +52,11 @@ function loadResources(origin: string): Promise<OgpRenderResources> {
 	if (!resourcesPromise) {
 		resourcesPromise = Promise.all([
 			fetchAsset(FONT_PATH, origin),
+			fetchAsset(LOGO_PATH, origin),
 			fetchAsset(AUTHOR_ICON_PATH, origin),
-		]).then(([fontBold, authorIcon]) => ({
+		]).then(([fontBold, logo, authorIcon]) => ({
 			fontBold,
+			logo,
 			authorIcon,
 			yogaWasm,
 			resvgWasm,

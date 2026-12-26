@@ -15,8 +15,6 @@ const 記事一覧: GhostPost[] = [
 		feature_image: null,
 		og_image: null,
 		twitter_image: null,
-		primary_author: { name: "たねのぶ" },
-		tags: [{ slug: "cat" }],
 	},
 	{
 		id: "p2",
@@ -26,15 +24,13 @@ const 記事一覧: GhostPost[] = [
 		feature_image: null,
 		og_image: null,
 		twitter_image: null,
-		primary_author: { name: "たねのぶ" },
-		tags: [],
 	},
 ];
 
 function createFakeClient(posts: GhostPost[]): GhostAdminClient {
 	return {
-		getSiteTitle: vi.fn(async () => "はなしのタネ"),
 		listPostsNeedingOgImage: vi.fn(async () => posts),
+		listPostsWithOgImage: vi.fn(async () => posts),
 		uploadImage: vi.fn(
 			async (_png: Uint8Array, filename: string) =>
 				`https://hanatane.net/content/images/${filename}`,
@@ -64,33 +60,7 @@ describe("syncOgImages", () => {
 			記事一覧[0],
 			"https://hanatane.net/content/images/og-first.png",
 		);
-		expect(描画).toHaveBeenCalledWith(
-			expect.objectContaining({
-				title: "一つ目",
-				siteName: "はなしのタネ",
-				authorName: "たねのぶ",
-			}),
-		);
-	});
-
-	it("グラデーションをタグから選んだか、slug のハッシュで選んだかをログに残す", async () => {
-		const logs: string[] = [];
-		await syncOgImages({
-			client: createFakeClient(記事一覧),
-			render: 描画,
-			dryRun: false,
-			log: (message) => logs.push(message),
-		});
-		expect(logs).toContain(
-			"first: タグ cat からグラデーション pink を選びました",
-		);
-		expect(
-			logs.some((line) =>
-				/^second: 対応するタグが無いため、slug のハッシュでグラデーション \w+ を選びました$/.test(
-					line,
-				),
-			),
-		).toBe(true);
+		expect(描画).toHaveBeenCalledWith({ title: "一つ目" });
 	});
 
 	it("dryRun では描画もアップロードも更新も行わず対象だけ返す", async () => {
@@ -125,7 +95,6 @@ describe("syncOgImages", () => {
 		expect(result.updated).toEqual(["first"]);
 		expect(render).not.toHaveBeenCalled();
 		expect(client.uploadImage).not.toHaveBeenCalled();
-		expect(client.getSiteTitle).not.toHaveBeenCalled();
 		expect(client.setSocialImages).toHaveBeenCalledWith(
 			生成済み,
 			"https://hanatane.net/content/images/og-first.png",
@@ -141,6 +110,34 @@ describe("syncOgImages", () => {
 			log: () => {},
 		});
 		expect(result.updated).toEqual([]);
-		expect(client.getSiteTitle).not.toHaveBeenCalled();
+	});
+
+	it("regenerate では生成済みの画像を再利用せず、描き直した画像に差し替える", async () => {
+		const 生成済み = {
+			...記事一覧[0],
+			og_image: "https://hanatane.net/content/images/2026/09/og-first.png",
+			twitter_image: "https://hanatane.net/content/images/2026/09/og-first.png",
+		};
+		const 手作り = {
+			...記事一覧[1],
+			og_image: "https://hanatane.net/content/images/2025/12/ogp-1.png",
+		};
+		const client = createFakeClient([生成済み, 手作り]);
+		const logs: string[] = [];
+		const result = await syncOgImages({
+			client,
+			render: 描画,
+			dryRun: false,
+			regenerate: true,
+			log: (message) => logs.push(message),
+		});
+		expect(client.listPostsNeedingOgImage).not.toHaveBeenCalled();
+		expect(result.updated).toEqual(["first"]);
+		expect(client.setSocialImages).toHaveBeenCalledExactlyOnceWith(
+			生成済み,
+			"https://hanatane.net/content/images/og-first.png",
+		);
+		// 元に戻せるよう、差し替える前の URL をログに残す
+		expect(logs.join("\n")).toContain(生成済み.og_image);
 	});
 });
