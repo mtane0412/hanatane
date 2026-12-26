@@ -172,11 +172,16 @@ body {
     line-height: 1.5;
 }
 
+/* 鍵マークの場所を題の末尾の余白として取り、鍵だけが次の行に落ちないようにする */
+.gh-list-title span:has(+ svg) {
+    padding-right: 21px;
+}
+
 .gh-list-title svg {
     display: inline;
     width: 13px;
     height: 13px;
-    margin-left: 4px;
+    margin-left: -13px;
     vertical-align: -1px;
 }
 
