@@ -46,7 +46,9 @@ function hbs(done) {
 
 function css(done) {
     pump([
-        src('assets/css/screen.css', {sourcemaps: true}),
+        // 後に置いたファイルほど優先される。tokens.css と time-column.css が screen.css の既存部品を層の色へつなぎ替える
+        src(['assets/css/screen.css', 'assets/css/tokens.css', 'assets/css/time-column.css'], {sourcemaps: true}),
+        concat('screen.css'),
         postcss([
             easyimport,
             autoprefixer(),
@@ -54,6 +56,15 @@ function css(done) {
         ]),
         dest('assets/built/', {sourcemaps: '.'}),
         livereload()
+    ], handleError(done));
+}
+
+// 書体の宣言は大きいため分け、描画を止めずに読み込む(default.hbs)
+function fonts(done) {
+    pump([
+        src('assets/css/fonts.css'),
+        postcss([cssnano()]),
+        dest('assets/built/')
     ], handleError(done));
 }
 
@@ -101,7 +112,7 @@ const jsWatcher = () => watch('assets/js/**', js);
 const hbsWatcher = () => watch(['*.hbs', 'partials/**/*.hbs'], hbs);
 const localesWatcher = () => watch('./locales-local/**/*.json', mergeLocales());
 const watcher = parallel(cssWatcher, jsWatcher, hbsWatcher, localesWatcher);
-const build = series(css, js, mergeLocales());
+const build = series(css, fonts, js, mergeLocales());
 
 exports.build = build;
 exports.zip = series(build, zipper);

@@ -92,48 +92,6 @@
         },
         "card_assets": true,
         "custom": {
-            "navigation_layout": {
-                "type": "select",
-                "options": [
-                    "Logo in the middle",
-                    "Logo on the left",
-                    "Stacked"
-                ],
-                "default": "Logo in the middle"
-            },
-            "site_background_color": {
-                "type": "color",
-                "default": "#ffffff"
-            },
-            "header_and_footer_color": {
-                "type": "select",
-                "options": [
-                    "Background color",
-                    "Accent color"
-                ],
-                "default": "Background color"
-            },
-            "title_font": {
-                "type": "select",
-                "options": [
-                    "Modern sans-serif",
-                    "Elegant serif",
-                    "Consistent mono",
-                    "LINE Seed JP",
-                    "Noto Sans JP"
-                ],
-                "default": "Modern sans-serif"
-            },
-            "body_font": {
-                "type": "select",
-                "options": [
-                    "Modern sans-serif",
-                    "Elegant serif",
-                    "LINE Seed JP",
-                    "Noto Sans JP"
-                ],
-                "default": "Modern sans-serif"
-            },
             "signup_heading": {
                 "type": "text",
                 "description": "Used in your footer across your theme, defaults to site title when empty"
@@ -145,76 +103,6 @@
             "ogp_generator_url": {
                 "type": "text",
                 "description": "OGP image generator origin without trailing slash, e.g. https://ogp.example.com"
-            },
-            "header_style": {
-                "type": "select",
-                "options": [
-                    "Landing",
-                    "Highlight",
-                    "Magazine",
-                    "Search",
-                    "Off"
-                ],
-                "description": "Landing is recommended for all sites, Highlight & Magazine for those with more content",
-                "default": "Landing",
-                "group": "homepage"
-            },
-            "show_featured_posts": {
-                "type": "boolean",
-                "default": false,
-                "group": "homepage",
-                "visibility": "header_style:[Highlight, Magazine]"
-            },
-            "post_feed_style": {
-                "type": "select",
-                "options": [
-                    "List",
-                    "Grid"
-                ],
-                "default": "List",
-                "group": "homepage"
-            },
-            "show_images_in_feed": {
-                "type": "boolean",
-                "default": true,
-                "group": "homepage",
-                "visibility": "post_feed_style:List"
-            },
-            "show_author": {
-                "type": "boolean",
-                "default": true,
-                "group": "homepage"
-            },
-            "show_publish_date": {
-                "type": "boolean",
-                "default": true,
-                "group": "homepage"
-            },
-            "show_publication_info_sidebar": {
-                "type": "boolean",
-                "default": false,
-                "group": "homepage"
-            },
-            "show_post_metadata": {
-                "type": "boolean",
-                "default": true,
-                "group": "post"
-            },
-            "enable_drop_caps_on_posts": {
-                "type": "boolean",
-                "default": false,
-                "group": "post"
-            },
-            "show_related_articles": {
-                "type": "boolean",
-                "default": true,
-                "group": "post"
-            },
-            "show_strata_pane": {
-                "type": "boolean",
-                "default": true,
-                "description": "Show the Hyperstrata citation graph pane on the left side of posts",
-                "group": "post"
             }
         }
     }

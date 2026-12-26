@@ -19,6 +19,10 @@ pnpm zip
 
 Run the tests before opening a PR when theme files, generated assets, dependencies, or CI change. CI lives in `.github/workflows/test-theme.yml` and `deploy-theme.yml` at the repository root.
 
+## Design
+
+Read `DESIGN.md` before changing anything visual. One principle and one legend cover every page: a post is one bed, its color comes only from its age (`assets/css/tokens.css`, driven by `--y` / `--m` that templates print), and `partials/time-column.hbs` + `assets/js/time-column.js` draw every post list (home, pagination, tag, author). `gulp css` concatenates `screen.css`, `tokens.css`, `time-column.css` in that order, so later files override the parts inherited from Source. Fonts are self-hosted slices in `assets/fonts/zen/`, declared in `assets/css/fonts.css`.
+
 ## Related automation
 
 - `scripts/hyperstrata-sync.mjs` (run by `.github/workflows/hyperstrata-sync.yml`) tags citations and regenerates `assets/graph.json` via the Ghost Admin API. It also precomputes the citation pane columns (`paneCol` / `paneLanes` on each post) with `scripts/pane-layout.mjs` (width-limited coordinate assignment on top of `scripts/coordinate-solver.mjs`); `assets/js/strata-graph.js` only draws those values and refuses a `graph.json` without them. It also copies the precomputed relation strengths from `posts/strata-strength.json` (written locally by `pnpm --filter ./posts strata strength`; CI never calls Jev) into `inferredRefs[].strength` (0–1, omitted when unknown, e.g. relations involving members-only posts). `strata-graph.js` draws strong inferred edges thicker and weak ones thinner (`strengthClass`, widths in `screen.css`).
