@@ -1,4 +1,4 @@
-/* 全ページの組み。720px の 1 段に、ヘッダーから本文・フッターまでの左端を揃える。色と書体は tokens.css の変数だけを使う */
+/* 全ページの組み。1120px の枠に、ヘッダーから本文・フッターまでの左端を揃える。色と書体は tokens.css の変数だけを使う */
 
 /* 1. 共通 */
 body,
@@ -23,7 +23,6 @@ body {
 /* 見出しだけ約物とかなを詰める。本文は等幅のまま読みやすさを優先する */
 .is-title,
 .gh-page-title,
-.gh-list-title,
 .gh-strata-layer-title,
 .gh-content :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
@@ -33,7 +32,7 @@ body {
 .gh-button,
 .gh-content .kg-btn {
     color: var(--ground);
-    background: var(--accent);
+    background: var(--ink);
 }
 
 .gh-visually-hidden {
@@ -56,36 +55,47 @@ body {
     padding-inline: 24px;
 }
 
+/* 左端は全ページで枠の左に揃える。文章は枠の左から --measure まで、大きな題と画像だけが枠いっぱいに広がる */
+.gh-canvas,
+.kg-width-full.kg-content-wide {
+    grid-template-columns: [full-start] minmax(24px, 1fr) [wide-start main-start] min(var(--measure), 100% - 48px) [main-end] minmax(0, calc(var(--frame) - var(--measure))) [wide-end] minmax(24px, 1fr) [full-end];
+}
+
+.gh-navigation-logo img,
+.gh-footer-logo img {
+    filter: var(--logo-filter);
+}
+
 /* 2. ページの頭 */
 .gh-page-head {
-    padding: 32px 24px 0;
+    padding: 40px 24px 0;
 }
 
 .gh-page-head > * {
-    max-width: var(--measure);
+    max-width: var(--frame);
     margin-inline: auto;
 }
 
 .gh-page-title {
-    font-size: 3.2rem;
-    line-height: 1.4;
+    font-size: clamp(3.4rem, 6vw, 6.4rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
 }
 
 .gh-page-text {
-    font-size: 1.6rem;
-    line-height: 1.9;
-    color: var(--quiet);
+    font-size: 1.8rem;
+    line-height: 1.8;
 }
 
 .gh-page-title + .gh-page-text {
-    margin-top: 12px;
+    margin-top: 16px;
 }
 
 .gh-page-head .gh-page-portrait {
     display: block;
-    width: 72px;
-    height: 72px;
-    margin: 0 0 16px max(0px, calc(50% - var(--measure) / 2));
+    width: 80px;
+    height: 80px;
+    margin: 0 0 20px max(0px, calc(50% - var(--frame) / 2));
     object-fit: cover;
     border-radius: 50%;
 }
@@ -94,14 +104,18 @@ body {
     margin-top: 16px;
 }
 
-/* 3. 記事一覧 */
+/* 3. 索引 */
 .gh-list {
-    max-width: calc(var(--measure) + 48px);
-    padding: 56px 24px 96px;
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr);
+    column-gap: 64px;
+    max-width: calc(var(--frame) + 48px);
+    padding: 64px 24px 120px;
     margin-inline: auto;
 }
 
 .gh-list-rows {
+    grid-column: 1;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -110,29 +124,33 @@ body {
 .gh-list-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 32px;
-    align-items: start;
+    column-gap: 16px;
+    align-items: baseline;
 }
 
-.gh-list-row + .gh-list-row {
-    margin-top: 48px;
+.gh-list-link,
+.gh-list-count {
+    transition: opacity 0.12s;
 }
 
 .gh-list-row + .gh-list-row.is-year-start {
-    margin-top: 88px;
+    margin-top: 56px;
 }
 
 .gh-list-year {
     grid-column: 1 / -1;
-    margin: 0 0 24px;
+    margin: 0 0 8px;
     font-size: 1.6rem;
     font-weight: 700;
     line-height: 1.6;
-    color: var(--quiet);
 }
 
 .gh-list-link {
-    grid-column: 1;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding-block: 10px;
     color: inherit;
     text-decoration: none;
 }
@@ -141,95 +159,92 @@ body {
     opacity: 1;
 }
 
-.gh-list-title {
-    font-size: 2.3rem;
-    line-height: 1.5;
-    text-wrap: pretty;
-}
-
-.gh-list-link:is(:hover, :focus-visible) .gh-list-title {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.22em;
-}
-
-.gh-list-excerpt {
-    display: -webkit-box;
-    margin-top: 6px;
-    overflow: hidden;
-    font-size: 1.5rem;
-    line-height: 1.8;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-}
-
-.gh-list-date {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    margin-top: 8px;
-    font-size: 1.35rem;
+.gh-list-date,
+.gh-list-count {
+    font-size: 1.45rem;
     font-variant-numeric: tabular-nums;
     color: var(--quiet);
 }
 
-.gh-list-date svg {
+.gh-list-title {
+    font-size: 1.7rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.gh-list-title svg {
     width: 13px;
     height: 13px;
 }
 
-/* 画像は題と「後の読み」の両方の右に置き、読みが記事から離れないようにする */
-.gh-list-image {
-    grid-row: span 2;
-    grid-column: 2;
-    margin-top: 6px;
+.gh-list-count {
+    padding-block: 10px;
+    text-decoration: none;
 }
 
-.gh-list-image img {
-    width: 168px;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border-radius: 4px;
-}
-
-/* 後の記事からの読み。記事そのものは変えず、その下に付け足す。実線は本人の引用、破線は機械の推定 */
-.gh-list-readings {
-    grid-column: 1;
-    padding: 0;
-    margin: 14px 0 0;
-    font-size: 1.4rem;
-    line-height: 1.7;
-    list-style: none;
-}
-
-.gh-list-reading {
-    padding: 2px 0 2px 14px;
-    color: var(--quiet);
-    border-left: 2px solid var(--ink);
-}
-
-.gh-list-reading.is-inferred {
-    border-left: 2px dashed var(--quiet);
-}
-
-.gh-list-reading span {
-    display: inline-block;
-}
-
-.gh-list-reading a {
-    margin-right: 10px;
-    color: var(--ink);
+.gh-list-count:hover {
     text-decoration: underline;
-    text-decoration-color: var(--line);
     text-underline-offset: 0.25em;
 }
 
-.gh-list-reading a:hover {
-    text-decoration-color: currentcolor;
+/* 記事を指すと、関係のある記事だけが残る。実線の下線は本人の引用、破線は機械の推定 */
+.gh-list.is-tracing .gh-list-row:not(.is-on, .is-cited, .is-inferred) > a {
+    opacity: 0.24;
+}
+
+.gh-list-row.is-cited .gh-list-title span,
+.gh-list-row.is-inferred .gh-list-title span,
+.gh-list-preview .is-cited,
+.gh-list-preview .is-inferred {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.3em;
+}
+
+.gh-list-row.is-inferred .gh-list-title span,
+.gh-list-preview .is-inferred {
+    text-decoration-style: dashed;
+    text-decoration-thickness: 1px;
+}
+
+.gh-list-preview {
+    position: sticky;
+    top: 32px;
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    font-size: 1.45rem;
+    line-height: 1.8;
+}
+
+.gh-list-preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 16px;
+    object-fit: cover;
+}
+
+.gh-list-preview p,
+.gh-list-preview ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.gh-list-preview .gh-list-preview-heading {
+    margin-top: 20px;
+    font-weight: 700;
+}
+
+.gh-list-preview li {
+    margin-top: 6px;
 }
 
 .gh-list-more {
-    margin: 56px 0 0;
+    grid-column: 1;
+    margin: 40px 0 0;
     font-size: 1.6rem;
 }
 
@@ -248,9 +263,12 @@ body {
 }
 
 .gh-article-title.is-title {
-    font-size: clamp(2.8rem, 5vw, 3.8rem);
-    line-height: 1.45;
-    text-wrap: pretty;
+    grid-column: wide;
+    font-size: clamp(3.4rem, 6.6vw, 7.6rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    word-break: auto-phrase;
 }
 
 .gh-article-excerpt {
@@ -278,17 +296,33 @@ body {
 }
 
 .gh-article-image {
-    grid-column: main;
-    margin-top: 32px;
+    grid-column: wide;
+    margin-top: 48px;
 }
 
 .gh-article-image img {
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 .gh-content {
     font-size: 1.7rem;
     line-height: 1.95;
+}
+
+/* 色を直書きした埋め込みは、元の配色のまま紙の上に置く */
+.gh-content > [style]:has([style*="color:"]) {
+    color: var(--paper-ink);
+    color-scheme: light;
+    background: var(--paper);
+}
+
+.gh-content pre {
+    padding: 20px 24px;
+    font-size: 1.4rem;
+    line-height: 1.75;
+    color: var(--ink);
+    background: var(--ground-quiet);
+    border-radius: 0;
 }
 
 .gh-content > blockquote:not([class]) {
@@ -378,12 +412,47 @@ body {
     margin-block: 72px;
 }
 
+/* 埋め込み側は明暗を宣言しないため、揃えておかないと暗い画面で地が白く塗られる */
+.gh-comments iframe,
+.gh-content iframe {
+    color-scheme: light;
+}
+
+/* コメント欄は 1 つのアクセント色をボタンの地とリンクの文字の両方に使うため、暗い地では片方が読めなくなる。
+   暗い画面では明るい紙の上に置く(明暗は親要素の文字色から判定される) */
+@media (prefers-color-scheme: dark) {
+    .gh-comments {
+        color: var(--paper-ink);
+    }
+
+    .gh-comments > * {
+        padding: 32px 24px;
+        background: var(--paper);
+    }
+}
+
 /* 6. フッター */
 .gh-footer {
     padding-top: 72px;
     margin-top: 0;
     font-size: 1.45rem;
     background: var(--ground-quiet);
+}
+
+.gh-footer-signup {
+    align-items: flex-start;
+    max-width: var(--measure);
+    margin: 0 0 56px;
+    text-align: left;
+}
+
+.gh-footer-signup .gh-form,
+.gh-footer-signup .gh-footer-signup-subhead {
+    margin-inline: 0;
+}
+
+.gh-footer .gh-social-links {
+    justify-content: flex-start;
 }
 
 .gh-footer ::placeholder {
@@ -400,34 +469,34 @@ body {
     font-size: 2.4rem;
 }
 
+@media (max-width: 991px) {
+    .gh-footer-bar {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
+@media (max-width: 960px) {
+    .gh-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gh-list-preview {
+        display: none;
+    }
+}
+
 @media (max-width: 600px) {
     .gh-page-head {
         padding-top: 16px;
     }
 
     .gh-list {
-        padding-block: 40px 72px;
+        padding-block: 48px 80px;
     }
 
-    .gh-list-row {
-        column-gap: 16px;
-    }
-
-    .gh-list-title {
-        font-size: 1.9rem;
-    }
-
-    /* 狭い画面では、読みを画像の下まで広げて折り返しを減らす */
-    .gh-list-image {
-        grid-row: auto;
-    }
-
-    .gh-list-readings {
-        grid-column: 1 / -1;
-    }
-
-    .gh-list-image img {
-        width: 96px;
-        aspect-ratio: 1;
+    .gh-list-link {
+        grid-template-columns: 48px minmax(0, 1fr);
+        column-gap: 8px;
     }
 }
