@@ -44,9 +44,10 @@ test('記事どうしの関係は、引用した側とされた側の両方か�
 
 test('右の欄の画像は、このサイトに置いた画像だけを縮小版に置き換える', () => {
     const {thumbnailOf} = 関数群();
-    assert.equal(thumbnailOf('https://hanatane.net/content/images/2026/04/neko.png'), 'https://hanatane.net/content/images/size/w600/format/webp/2026/04/neko.png');
-    assert.equal(thumbnailOf('https://images.unsplash.com/photo-1'), 'https://images.unsplash.com/photo-1');
-    assert.equal(thumbnailOf(null), null);
+    assert.equal(thumbnailOf('https://hanatane.net/content/images/2026/04/neko.png', 'https://hanatane.net'), 'https://hanatane.net/content/images/size/w600/format/webp/2026/04/neko.png');
+    const 外部の画像 = 'https://example.com/content/images/a.jpg';
+    assert.equal(thumbnailOf(外部の画像, 'https://hanatane.net'), 外部の画像);
+    assert.equal(thumbnailOf(null, 'https://hanatane.net'), null);
 });
 
 test('公開年は日本時間で決め、解釈できない日時は null にする', () => {

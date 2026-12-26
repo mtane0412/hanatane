@@ -70,8 +70,9 @@
     }
 
     /** このサイトに置いた画像は、Ghost が作る横 600px の縮小版の URL にする。外部の画像はそのまま使う */
-    function thumbnailOf(url) {
-        return url ? url.replace('/content/images/', '/content/images/size/w600/format/webp/') : null;
+    function thumbnailOf(url, siteOrigin) {
+        const local = siteOrigin + '/content/images/';
+        return url && url.startsWith(local) ? url.replace(local, local + 'size/w600/format/webp/') : url;
     }
 
     /** 右の欄に出す要約と画像({slug: {excerpt, feature_image}}) */
@@ -108,7 +109,7 @@
     }
 
     /** 公開年が変わる行の頭に年を置く。各ページの先頭行はテンプレートが年を出すため、継ぎ足して前の行と同じ年になったら外す */
-    function markYears(rows) {
+    function markYears(rows, label) {
         rows.forEach(function (row, index) {
             const year = yearOf(row.dataset.published);
             const existing = row.querySelector('.gh-list-year');
@@ -122,7 +123,7 @@
             if (!existing) {
                 const heading = document.createElement('p');
                 heading.className = 'gh-list-year';
-                heading.textContent = year + '年';
+                heading.textContent = label.replace('%', year);
                 row.prepend(heading);
             }
         });
@@ -137,7 +138,7 @@
             }
             const link = document.createElement('a');
             link.className = 'gh-list-count';
-            link.href = row.dataset.url + '#readings';
+            link.href = row.dataset.url + '#gh-strata-readings';
             link.textContent = label.replace('%', found.length);
             row.appendChild(link);
         });
@@ -163,7 +164,7 @@
         }
         if (detail && detail.feature_image) {
             const image = document.createElement('img');
-            image.src = thumbnailOf(detail.feature_image);
+            image.src = thumbnailOf(detail.feature_image, location.origin);
             image.alt = '';
             preview.appendChild(image);
         }
@@ -200,6 +201,7 @@
         let readings = {};
         let relations = {};
         let details = {};
+        let detailsRequested = false;
         let current = null;
 
         function rows() {
@@ -207,8 +209,22 @@
         }
 
         function refresh() {
-            markYears(rows());
+            markYears(rows(), section.dataset.labelYear);
             markCounts(rows(), readings, section.dataset.labelCount);
+        }
+
+        /** 要約と画像を 1 度だけ取る。右の欄が隠れる幅では取らず、画面を広げて行を指したときに取る */
+        function requestDetails() {
+            if (detailsRequested || getComputedStyle(preview).display === 'none') {
+                return;
+            }
+            detailsRequested = true;
+            loadDetails(section.dataset.apiUrl, section.dataset.apiKey).then(function (loaded) {
+                details = loaded;
+                render(current);
+            }).catch(function (error) {
+                console.error('[post-list] ' + error.message);
+            });
         }
 
         function show(row) {
@@ -216,6 +232,11 @@
                 return;
             }
             current = row;
+            requestDetails();
+            render(row);
+        }
+
+        function render(row) {
             trace(section, rows(), row, relations);
             renderPreview(preview, row, row && details[row.dataset.slug], relations, posts, section.dataset.labelRelated);
         }
@@ -241,16 +262,11 @@
             readings = collectReadings(posts);
             relations = collectRelations(posts);
             refresh();
+            render(current);
         }).catch(function (error) {
             console.error('[post-list] ' + error.message);
         });
-        if (getComputedStyle(preview).display !== 'none') {
-            loadDetails(section.dataset.apiUrl, section.dataset.apiKey).then(function (loaded) {
-                details = loaded;
-            }).catch(function (error) {
-                console.error('[post-list] ' + error.message);
-            });
-        }
+        requestDetails();
         initMore(section, list, refresh);
     }
 
