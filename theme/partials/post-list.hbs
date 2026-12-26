@@ -11,7 +11,7 @@
                 {{#if @first}}<p class="gh-list-year">{{date published_at format="YYYY年"}}</p>{{/if}}
                 <a class="gh-list-link" href="{{url}}">
                     <time class="gh-list-date" datetime="{{date published_at format="YYYY-MM-DD"}}"><span aria-hidden="true">{{date published_at format="M/D"}}</span><span class="gh-visually-hidden">{{date published_at format="YYYY年M月D日"}}</span></time>
-                    <h2 class="gh-list-title"><span>{{title}}</span>{{#unless access}}{{^has visibility="public"}} {{> "icons/lock"}}{{/has}}{{/unless}}</h2>
+                    <h2 class="gh-list-title"><span>{{title}}</span>{{#unless access}}{{^has visibility="public"}}{{> "icons/lock"}}<span class="gh-visually-hidden">{{t "Members only"}}</span>{{/has}}{{/unless}}</h2>
                 </a>
             </li>
         {{/foreach}}
