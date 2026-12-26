@@ -2,7 +2,7 @@
  * ローカル確認環境(local/docker-compose.yml の Ghost)へ、posts/content/*.post.json の公開記事を投入するスクリプト。
  *
  * posts の push スクリプトは published_at を送らない(本番では Ghost 側の日付を正とするため)が、
- * 地層グラフやタイムラインは公開日で並ぶので、ローカルでは本番と同じ公開日を再現する必要がある。
+ * 記事の一覧は公開日で並ぶので、ローカルでは本番と同じ公開日を再現する必要がある。
  * そのため ghst の汎用コマンド `ghst api posts/` で Admin API を直接呼び、published_at を含めて作成・更新する。
  *
  * 使い方(リポジトリルートで):

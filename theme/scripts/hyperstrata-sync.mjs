@@ -249,7 +249,7 @@ export function buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlu
 }
 
 /**
- * graph.json の各記事に、記事ペインの列(`paneCol`)と、引用先・推定関係先ごとの幹の列(`paneLanes`: 引用先 slug → 列)を付ける。
+ * graph.json の各記事に、引用グラフの列(`paneCol`)と、引用先・推定関係先ごとの幹の列(`paneLanes`: 引用先 slug → 列)を付ける。
  *
  * 列は scripts/pane-layout.mjs の layoutPane が決める(人間の引用で幹を作り、推定エッジは幅の上限の中で重ねる)。
  * 入力の graph は変更せず、posts を複製して返す。一覧に無い引用先(下書きなど)には列を付けない。

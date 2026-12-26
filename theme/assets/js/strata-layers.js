@@ -21,7 +21,7 @@
  *   (assets/js/post-list.js と同じ URL のため 2 回目の fetch はブラウザの HTTP キャッシュから返る)
  * - 表示データの組み立て(buildLayersView)と経過日数(formatGap)は DOM に依存しない純粋関数として
  *   window.HyperstrataLayers に公開し、scripts/strata-layers.test.mjs から検証する
- * - graph.json の題材アイコン(icon)は地層グラフの遊びのイラストであり、リンク集には出さない
+ * - graph.json の題材アイコン(icon)は使わない
  */
 (function () {
     const MS_PER_DAY = 24 * 60 * 60 * 1000;

@@ -40,7 +40,7 @@
 
    投入前に `ghst site info --site local` で接続先の URL が `localhost` / `127.0.0.1` であることを確かめ、そうでなければ何もせずに止まります。メンバー限定記事(`posts/content/private/`)は投入しません。
 
-6. <http://localhost:2368/> を開き、トップページの地層タイムラインと記事ページ左側の地層グラフを確認する。
+6. <http://localhost:2368/> を開き、トップページの索引(記事を指すと、関係のある記事だけが残る)と、記事ページの本文の下に並ぶ前後の記事を確認する。
 
 ## 日常の使い方
 
@@ -52,7 +52,7 @@ docker compose -f local/docker-compose.yml down -v    # データも消す(次�
 ```
 
 - テーマの CSS / JS を編集したら `pnpm --filter ./theme build`(または `pnpm --filter ./theme dev` で監視)で `theme/assets/built/` を更新し、ブラウザを再読み込みする。Handlebars テンプレートの変更は再読み込みだけで反映される。
-- `theme/assets/graph.json`(Hyperstrata の引用グラフ)はリポジトリにあるものがそのまま配信される。記事の slug が本番と同じなので、グラフの表示確認には投入した記事で足りる。ただし graph.json の中の URL は本番を指すので、グラフからのリンク先は hanatane.net になる。
+- `theme/assets/graph.json`(Hyperstrata の引用グラフ)はリポジトリにあるものがそのまま配信される。記事の slug が本番と同じなので、関係の表示の確認には投入した記事で足りる。ただし graph.json の中の URL は本番を指すので、本文の下に足される記事のリンク先は hanatane.net になることがある。
 - 本番の記事を最新にしたいときは `pnpm --filter ./posts pull` で `posts/content/` を更新してから `node local/seed-posts.mjs` を実行する。
 - Ghost のバージョンは本番(`infra/ansible/group_vars/all.yml` の `ghost_image_tag`)に合わせて `docker-compose.yml` の `image` を更新する。
 
