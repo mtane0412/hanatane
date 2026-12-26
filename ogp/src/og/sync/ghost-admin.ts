@@ -48,7 +48,7 @@ export function createAdminToken(
 export interface GhostAdminClient {
 	/** 公開済みで feature_image が無く、og_image か twitter_image が未設定の記事を取得する */
 	listPostsNeedingOgImage(): Promise<GhostPost[]>;
-	/** 公開済みで feature_image が無く、og_image か twitter_image が設定済みの記事を取得する */
+	/** 公開済みで feature_image が無く、og_image が設定済みの記事を取得する */
 	listPostsWithOgImage(): Promise<GhostPost[]>;
 	/** PNG をアップロードし、公開 URL を返す */
 	uploadImage(png: Uint8Array<ArrayBuffer>, filename: string): Promise<string>;
@@ -124,10 +124,10 @@ export function createGhostAdminClient({
 				"status:published+feature_image:null+(og_image:null,twitter_image:null)",
 			),
 
+		// og_image と twitter_image の -null を OR でつなぐと、Ghost は 0 件を返す(2026-12 に本番で確認)。
+		// 自動生成は必ず og_image も設定するため、og_image だけで絞り込む
 		listPostsWithOgImage: () =>
-			listPosts(
-				"status:published+feature_image:null+(og_image:-null,twitter_image:-null)",
-			),
+			listPosts("status:published+feature_image:null+og_image:-null"),
 
 		async uploadImage(png, filename) {
 			const form = new FormData();

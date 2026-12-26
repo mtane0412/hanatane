@@ -83,7 +83,7 @@ describe("createGhostAdminClient", () => {
 		});
 		expect(await client.listPostsWithOgImage()).toEqual([{ id: "p1" }]);
 		expect(new URL(calls[0].url).searchParams.get("filter")).toBe(
-			"status:published+feature_image:null+(og_image:-null,twitter_image:-null)",
+			"status:published+feature_image:null+og_image:-null",
 		);
 	});
 
