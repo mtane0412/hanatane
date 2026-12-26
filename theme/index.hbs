@@ -1,8 +1,9 @@
 {{!< default}}
-{{!-- The tag above means: insert everything in this file into the body of the default.hbs template --}}
-
-{{!-- Hyperstrata: ページ送り /page/N/ もトップページ(home.hbs)と同じ地層タイムラインを描く。
-     strata-graph.js はこのページを fetch して [data-strata-row] を継ぎ足すため、構造を home.hbs と揃えておく --}}
+{{!-- ページ送り /page/N/ と記事一覧のコレクション。post-list.js がこのページから記事を継ぎ足す --}}
 <main class="gh-main">
-    {{> "strata-timeline"}}
+    <header class="gh-page-head">
+        <h1 class="gh-page-title">{{@site.title}}</h1>
+        <p class="gh-page-text">{{@site.description}}</p>
+    </header>
+    {{> "post-list"}}
 </main>

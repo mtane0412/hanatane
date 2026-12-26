@@ -46,13 +46,25 @@ function hbs(done) {
 
 function css(done) {
     pump([
-        src('assets/css/screen.css', {sourcemaps: true}),
+        // 後に置いたファイルほど優先される。tokens.css と site.css が screen.css の既存部品を上書きする
+        src(['assets/css/screen.css', 'assets/css/tokens.css', 'assets/css/site.css'], {sourcemaps: true}),
+        concat('screen.css'),
         postcss([
             easyimport,
             autoprefixer(),
             cssnano()
         ]),
         dest('assets/built/', {sourcemaps: '.'}),
+        livereload()
+    ], handleError(done));
+}
+
+// 書体の宣言は大きいため分け、描画を止めずに読み込む(default.hbs)
+function fonts(done) {
+    pump([
+        src('assets/css/fonts.css'),
+        postcss([cssnano()]),
+        dest('assets/built/'),
         livereload()
     ], handleError(done));
 }
@@ -96,12 +108,12 @@ function zipper(done) {
     ], handleError(done));
 }
 
-const cssWatcher = () => watch('assets/css/**', css);
+const cssWatcher = () => watch('assets/css/**', parallel(css, fonts));
 const jsWatcher = () => watch('assets/js/**', js);
 const hbsWatcher = () => watch(['*.hbs', 'partials/**/*.hbs'], hbs);
 const localesWatcher = () => watch('./locales-local/**/*.json', mergeLocales());
 const watcher = parallel(cssWatcher, jsWatcher, hbsWatcher, localesWatcher);
-const build = series(css, js, mergeLocales());
+const build = series(css, fonts, js, mergeLocales());
 
 exports.build = build;
 exports.zip = series(build, zipper);

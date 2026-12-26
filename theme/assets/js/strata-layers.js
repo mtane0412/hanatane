@@ -288,7 +288,7 @@
         meta.className = 'gh-strata-layer-meta';
         const time = document.createElement('time');
         time.setAttribute('datetime', row.publishedAt);
-        time.textContent = new Date(row.publishedAt).toLocaleDateString(document.documentElement.lang || undefined);
+        time.textContent = new Date(row.publishedAt).toLocaleDateString(document.documentElement.lang || undefined, {dateStyle: 'long'});
         meta.appendChild(time);
         const gap = document.createElement('span');
         gap.setAttribute('data-strata-layer-gap', '');
@@ -342,7 +342,7 @@
             const time = document.createElement('time');
             time.className = 'gh-strata-record-date';
             time.setAttribute('datetime', record.annotatedAt);
-            time.textContent = new Date(record.annotatedAt).toLocaleDateString(document.documentElement.lang || undefined);
+            time.textContent = new Date(record.annotatedAt).toLocaleDateString(document.documentElement.lang || undefined, {dateStyle: 'long'});
             meta.appendChild(time);
         }
         details.hidden = false;
@@ -363,7 +363,9 @@
                 return;
             }
             list.textContent = '';
-            view[group].forEach(function (row) {
+            // 上の層は、新しいものほど上に積もっているように並べる(現在記事に近い層が下)
+            const rows = group === 'above' ? view[group].slice().reverse() : view[group];
+            rows.forEach(function (row) {
                 list.appendChild(renderRow(row, section, group));
             });
         });

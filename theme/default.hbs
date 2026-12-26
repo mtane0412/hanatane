@@ -12,37 +12,12 @@
     <link rel="preload" as="style" href="{{asset "built/screen.css"}}">
     <link rel="preload" as="script" href="{{asset "built/source.js"}}">
     
-    {{!-- Fonts are preloaded and defined in the default template to avoid layout shift --}}
-    {{> "typography/fonts"}}
+    {{!-- 書体は描画を止めずに読み込む --}}
+    <link rel="stylesheet" href="{{asset "built/fonts.css"}}" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{asset "built/fonts.css"}}"></noscript>
 
     {{!-- Theme assets - use the {{asset}} helper to reference styles & scripts, this will take care of caching and cache-busting automatically --}}
     <link rel="stylesheet" type="text/css" href="{{asset "built/screen.css"}}">
-
-    {{!-- Custom background color --}}
-    <style>
-        :root {
-            --background-color: {{@custom.site_background_color}}
-        }
-    </style>
-
-    <script>
-        /* The script for calculating the color contrast has been taken from
-        https://gomakethings.com/dynamically-changing-the-text-color-based-on-background-color-contrast-with-vanilla-js/ */
-        var accentColor = getComputedStyle(document.documentElement).getPropertyValue('--background-color');
-        accentColor = accentColor.trim().slice(1);
-
-        if (accentColor.length === 3) {
-            accentColor = accentColor[0] + accentColor[0] + accentColor[1] + accentColor[1] + accentColor[2] + accentColor[2];
-        }
-
-        var r = parseInt(accentColor.substr(0, 2), 16);
-        var g = parseInt(accentColor.substr(2, 2), 16);
-        var b = parseInt(accentColor.substr(4, 2), 16);
-        var yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        var textColor = (yiq >= 128) ? 'dark' : 'light';
-
-        document.documentElement.className = `has-${textColor}-text`;
-    </script>
 
     {{!-- Auto-generated og:image for posts without a feature image (must come before ghost_head) --}}
     {{> "auto-ogp"}}
@@ -51,11 +26,11 @@
     {{ghost_head}}
 
 </head>
-<body class="{{body_class}} has-{{#match @custom.title_font "Elegant serif"}}serif{{else match @custom.title_font "Consistent mono"}}mono{{else match @custom.title_font "LINE Seed JP"}}lineseed{{else match @custom.title_font "Noto Sans JP"}}notosans{{else}}sans{{/match}}-title has-{{#match @custom.body_font "Elegant serif"}}serif{{else match @custom.body_font "LINE Seed JP"}}lineseed{{else match @custom.body_font "Noto Sans JP"}}notosans{{else}}sans{{/match}}-body{{#if @custom.show_strata_pane}} has-strata-pane{{/if}}">
+<body class="{{body_class}}">
 
 <div class="gh-viewport">
     
-    {{> "components/navigation" navigationLayout=@custom.navigation_layout}}
+    {{> "components/navigation"}}
 
     {{{body}}}
     

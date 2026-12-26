@@ -1,0 +1,58 @@
+/* デザイントークン。色と書体の直書きはこのファイルだけに置く(theme/DESIGN.md)。
+ *
+ * 色は黒・白とその濃淡だけにする。記事の画像は色も画風もばらばらなので、サイトの側は色を持たず、画像に譲る。
+ * --accent はリンクだけに使う。明るい画面では Ghost 管理画面のアクセントカラー、暗い画面では読める明るさの若草色。
+ * 明暗は読者の端末の設定に従う。 */
+:root {
+    color-scheme: light dark;
+
+    --font: "M PLUS 2", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --font-code: ui-monospace, Menlo, Consolas, monospace;
+
+    --ground: #ffffff;
+    --ground-quiet: #f3f4f3;
+    --ink: #161716;
+    --quiet: #626562;
+    --line: #dcdedc;
+    --accent: var(--ghost-accent-color, #0f5c00);
+    /* ロゴは濃い線画のため、暗い画面では反転して明るくする */
+    --logo-filter: none;
+    /* 色を直書きした埋め込み(商品カード等)に敷く紙。暗い画面でも元の配色のまま読める */
+    --paper: #ffffff;
+    --paper-ink: #161716;
+
+    /* 全ページ共通の枠と、文章の 1 行の長さ */
+    --frame: 1120px;
+    --measure: 720px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ground: #1a1c1b;
+        --ground-quiet: #131514;
+        --ink: #eceeec;
+        --quiet: #a3a8a4;
+        --line: #383b39;
+        --accent: #9bd48f;
+        --logo-filter: invert(1) brightness(1.4);
+    }
+}
+
+/* screen.css の既存部品を、上のトークンへつなぎ替える */
+body {
+    --background-color: var(--ground);
+    --color-white: var(--ground);
+    --color-darker-gray: var(--ink);
+    --color-black: var(--ink);
+    --color-primary-text: var(--ink);
+    --color-secondary-text: var(--quiet);
+    --color-border: var(--line);
+    --color-dark-border: var(--quiet);
+    --color-lighter-gray: var(--ground-quiet);
+    --container-width: var(--frame);
+    --content-width: var(--measure);
+    --container-gap: 24px;
+
+    color: var(--ink);
+    background: var(--ground);
+}
