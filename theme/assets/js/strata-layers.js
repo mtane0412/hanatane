@@ -18,7 +18,7 @@
  * - posts/strata/private/(限定記事の注釈)は summary と reason が sops で暗号化されており graph.json では null に
  *   なるため、発掘記録は出さず、関係は種類・タイトル・URL だけの行として足す
  * - 本文の表示を優先するため graph.json の fetch は requestIdleCallback で遅らせ低優先度で行う
- *   (assets/js/strata-graph.js と同じ URL のため 2 回目の fetch はブラウザの HTTP キャッシュから返る)
+ *   (assets/js/post-list.js と同じ URL のため 2 回目の fetch はブラウザの HTTP キャッシュから返る)
  * - 表示データの組み立て(buildLayersView)と経過日数(formatGap)は DOM に依存しない純粋関数として
  *   window.HyperstrataLayers に公開し、scripts/strata-layers.test.mjs から検証する
  * - graph.json の題材アイコン(icon)は地層グラフの遊びのイラストであり、リンク集には出さない
@@ -39,7 +39,7 @@
     /**
      * 現在記事と相手の公開日時から経過日数の文言を作る。
      * 相手が新しければ later、古ければ earlier の文言を使い、1 日のときは単数形(oneLater / oneEarlier)を使う。
-     * 日数は assets/js/strata-graph.js の不整合面(hiatus)と同じく四捨五入する。
+     * 日数は四捨五入する。
      *
      * @param {string} currentIso 現在記事の公開日時(ISO 8601)
      * @param {string} otherIso 相手の公開日時(ISO 8601)
