@@ -11,7 +11,7 @@
  * - 差分がある記事だけ更新する(冪等)
  * - どの記事にも付いていない引用タグ(引用先 slug の変更やリンク削除で不要になったもの)は削除する
  * - 公開記事の一覧と引用関係を Hyperstrata グラフ用の `assets/graph.json` に書き出す
- *   (テーマの assets/js/strata-graph.js が fetch して描画する。`{{#get}}` の 100 件上限と
+ *   (テーマの assets/js/post-list.js と strata-layers.js が fetch して使う。`{{#get}}` の 100 件上限と
  *   全ページへの一覧埋め込みを避けるため、テーマ側ではなく本スクリプトで生成する)
  * - `posts/strata/`(Claude Code のセッションが書く Hyperstrata の注釈。`.claude/skills/strata-annotate`。
  *   1 記事に初回 `<slug>.json` と再検討 `<slug>.<YYYYMMDDTHHMMSSZ>.json` が積まれることがあり、
@@ -21,9 +21,9 @@
  *   リポジトリ内のファイルを読むだけ
  * - `posts/strata-strength.json`(関係の強さ。`pnpm --filter ./posts strata strength` が手元で Jev に聞いて事前計算する)を読み、
  *   強さがある関係の `inferredRefs[].strength` に載せる(#56)。このスクリプトは Jev を呼ばない
- * - 記事ペイン(partials/strata-pane.hbs)の列割り当て(各記事の列 `paneCol` と、引用先ごとの幹の列 `paneLanes`)を
- *   scripts/pane-layout.mjs で計算して graph.json に載せる(#44)。ブラウザ側(strata-graph.js)は列を計算せず
- *   この値をそのまま描画する。列数の上限は PANE_MAX_COLUMNS
+ * - 引用グラフの列割り当て(各記事の列 `paneCol` と、引用先ごとの幹の列 `paneLanes`)を
+ *   scripts/pane-layout.mjs で計算して graph.json に載せる(#44)。描画していた記事ペインは
+ *   廃止したため、いまのテーマはこの値を読まない。列数の上限は PANE_MAX_COLUMNS
  * - `--dry-run` を付けると更新・削除内容と graph.json の差分有無の表示のみ行う
  *
  * 必要な環境変数(既存の deploy-theme.yml と同じ Secrets):
@@ -53,8 +53,8 @@ const ADMIN_API_VERSION = 'v5.0';
  */
 export const GRAPH_JSON_PATH = 'assets/graph.json';
 /**
- * 記事ペインの列数の上限。ペインの最小幅 240px(screen.css の --strata-pane-width)で、
- * 列幅 12px × 8 列 + 余白(strata-graph.js の renderPane が使う padding 24px と右の 72px)が収まる値
+ * 引用グラフの列数の上限。廃止した記事ペインの最小幅 240px で、
+ * 列幅 12px × 8 列 + 余白(左右の padding 24px と右の 72px)が収まる値
  */
 export const PANE_MAX_COLUMNS = 8;
 
@@ -249,7 +249,7 @@ export function buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlu
 }
 
 /**
- * graph.json の各記事に、記事ペインの列(`paneCol`)と、引用先・推定関係先ごとの幹の列(`paneLanes`: 引用先 slug → 列)を付ける。
+ * graph.json の各記事に、引用グラフの列(`paneCol`)と、引用先・推定関係先ごとの幹の列(`paneLanes`: 引用先 slug → 列)を付ける。
  *
  * 列は scripts/pane-layout.mjs の layoutPane が決める(人間の引用で幹を作り、推定エッジは幅の上限の中で重ねる)。
  * 入力の graph は変更せず、posts を複製して返す。一覧に無い引用先(下書きなど)には列を付けない。
