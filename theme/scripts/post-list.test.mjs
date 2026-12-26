@@ -64,16 +64,20 @@ test('JavaScript 無しでも、各記事が日付とリンクつきで出る', 
     hbs.registerHelper('asset', path => '/assets/' + path);
     hbs.registerHelper('page_url', () => '/page/2/');
     hbs.registerHelper('img_url', url => url);
-    hbs.registerHelper('has', () => '');
+    hbs.registerHelper('has', function (options) {
+        return options.inverse(this);
+    });
     hbs.registerHelper('date', (value, options) => ({'YYYY年M月D日': '2026年12月20日', YYYY年: '2026年', 'M/D': '12/20'})[options.hash.format] || value);
-    hbs.registerPartial('icons/lock', '');
+    hbs.registerPartial('icons/lock', '<svg></svg>');
     const html = hbs.compile(読む('../partials/post-list.hbs'))({
-        posts: [{slug: '20261220-getting-cold', title: '寒くなってきた', url: '/20261220-getting-cold/', custom_excerpt: '猫が布団で寝る', published_at: '2026-12-20T13:23:05.000Z', access: true}],
+        posts: [{slug: '20261220-getting-cold', title: '寒くなってきた', url: '/20261220-getting-cold/', custom_excerpt: '猫が布団で寝る', published_at: '2026-12-20T13:23:05.000Z', access: true}, {slug: 'tanka', title: '短歌入門', url: '/tanka/', published_at: '2023-11-06T00:00:00.000Z', access: false}],
         pagination: {next: 2}
     });
     assert.match(html, /<a[^>]+href="\/20261220-getting-cold\/"/);
     assert.match(html, /2026年12月20日/);
     assert.match(html, /class="gh-list-year">2026年</, '先頭の年は、表示後に行がずれないよう最初から出す');
+    assert.match(html, /短歌入門.*<svg>.*Members only/, '限定記事は、鍵マークと読み上げ用の言葉の両方で示す');
+    assert.doesNotMatch(html, /寒くなってきた.*<svg>/);
     assert.match(html, /href="\/page\/2\/"/);
     assert.doesNotMatch(html, /猫が布団で寝る|<img/, '要約と画像は、最初の表示を遅らせないよう HTML に入れない');
 });
