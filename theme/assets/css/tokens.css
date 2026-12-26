@@ -1,80 +1,36 @@
-/* デザイントークン。色と書体の直書きはこのファイルだけに置く。
+/* デザイントークン。色と書体の直書きはこのファイルだけに置く(theme/DESIGN.md)。
  *
- * 原理: 記録は変えない。後から来る地質学だけが、読みを重ねていく(theme/DESIGN.md)。
- * 背景色は「公開から何か月たったか」だけで決まる。公開直後は気層の光、時間とともに沈み、
- * --rock-age か月で堆積物から岩に変わる。--y / --m(公開年月)はテンプレートが、
- * --now-y / --now-m(今の年月)は default.hbs が渡す。計算は CSS だけで完結し、JavaScript を必要としない。
- * 係数を変えたら scripts/time-column.test.mjs が全深度のコントラストを検査する。 */
+ * 色はロゴの墨色とその濃淡だけにする。記事の画像は色も画風もばらばらなので、サイトの側は色を持たず、画像に譲る。
+ * 唯一の色 --accent は Ghost 管理画面のアクセントカラーで、コメント欄や登録画面(Ghost が描く部分)と必ず揃う。 */
 :root {
-    --font-title: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
-    --font-text: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+    --font: "M PLUS 2", "Hiragino Sans", "Noto Sans JP", sans-serif;
     --font-code: ui-monospace, Menlo, Consolas, monospace;
 
-    --rock-age: 24;
-    --floor-age: 72;
+    --ground: #ffffff;
+    --ground-quiet: #f4f5f4;
+    --ink: #383a38;
+    --quiet: #666966;
+    --line: #dcdedc;
+    --accent: var(--ghost-accent-color, #0f5c00);
 
-    --air-l: 0.962;
-    --air-c: 0.018;
-    --air-h: 222;
-    --settle-l: 0.0088;
-    --settle-c: 0.0014;
-    --settle-h: 1.1;
-    --rock-l: 0.345;
-    --rock-h: 34;
-    --sink-l: 0.0044;
-    /* 1 枚おきの明るさの差。隣り合う記事の境目(層理)を見えるようにする */
-    --grain-l: -0.018;
-    --sink-h: 0.6;
-
-    --ink-l: 0.25;
-    --ink-c: 0.035;
-    --ink-h: 235;
-    --ink-rock-l: 0.715;
-    --quiet-l: 0.36;
-    --quiet-rock-l: 0.515;
-
-    /* 空: 上空の青から、地表の琥珀色の光へ */
-    --sky-high: oklch(0.8 0.085 236);
-    --sky-mid: oklch(0.91 0.045 222);
-    --sky-low: oklch(0.965 0.045 88);
-
-    /* ひとつの青い照明 */
-    --lamp-soft: oklch(0.52 0.19 256);
-    --lamp-rock: oklch(0.86 0.1 226);
-    /* 文字に使う青。灯りより濃くし、どの深さでも読めるようにする */
-    --link-soft: oklch(0.37 0.14 258);
-    --lamp-halo: oklch(0.72 0.17 246);
-
-    /* 色を直書きした埋め込み(商品カード等)に敷く紙。どの深さの層でも元の色のまま読める */
-    --paper: oklch(0.995 0.003 222);
-    --paper-ink: oklch(0.25 0.035 235);
-
-    --measure: 660px;
+    --measure: 720px;
 }
 
-.gh-bed {
-    --age: max(0, (var(--now-y) - var(--y, var(--now-y))) * 12 + var(--now-m) - var(--m, var(--now-m)));
-    --rock: clamp(0, (var(--age) - var(--rock-age) + 0.5) * 100, 1);
-    --soft-age: min(var(--age), var(--rock-age));
-    --deep-age: clamp(0, var(--age) - var(--rock-age), var(--floor-age) - var(--rock-age));
-    --bed: oklch(calc(var(--grain, 0) * var(--grain-l) + var(--air-l) - var(--settle-l) * var(--soft-age) - var(--rock-l) * var(--rock) - var(--sink-l) * var(--deep-age)) calc(var(--air-c) + var(--settle-c) * var(--soft-age)) calc(var(--air-h) - var(--settle-h) * var(--soft-age) + var(--rock-h) * var(--rock) + var(--sink-h) * var(--deep-age)));
-    --ink: oklch(calc(var(--ink-l) + var(--ink-rock-l) * var(--rock)) var(--ink-c) var(--ink-h));
-    --quiet: oklch(calc(var(--quiet-l) + var(--quiet-rock-l) * var(--rock)) var(--ink-c) var(--ink-h));
-    --lamp: color-mix(in oklch, var(--lamp-rock) calc(var(--rock) * 100%), var(--lamp-soft));
-    --link: color-mix(in oklch, var(--lamp-rock) calc(var(--rock) * 100%), var(--link-soft));
-    --hairline: color-mix(in oklch, var(--ink) 24%, transparent);
-
-    /* 旧トークンを層の色へつなぎ替える(screen.css の既存部品がそのまま層に馴染む) */
-    --background-color: var(--bed);
-    --color-white: var(--bed);
+/* screen.css の既存部品を、上のトークンへつなぎ替える */
+body {
+    --background-color: var(--ground);
+    --color-white: var(--ground);
     --color-darker-gray: var(--ink);
     --color-black: var(--ink);
     --color-primary-text: var(--ink);
     --color-secondary-text: var(--quiet);
-    --color-border: var(--hairline);
+    --color-border: var(--line);
     --color-dark-border: var(--quiet);
-    --color-lighter-gray: color-mix(in oklch, var(--ink) 8%, transparent);
+    --color-lighter-gray: var(--ground-quiet);
+    --container-width: var(--measure);
+    --content-width: var(--measure);
+    --container-gap: 24px;
 
     color: var(--ink);
-    background-color: var(--bed);
+    background: var(--ground);
 }

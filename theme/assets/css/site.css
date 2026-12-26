@@ -1,0 +1,433 @@
+/* 全ページの組み。720px の 1 段に、ヘッダーから本文・フッターまでの左端を揃える。色と書体は tokens.css の変数だけを使う */
+
+/* 1. 共通 */
+body,
+.is-title,
+.is-body,
+.gh-navigation,
+.gh-footer,
+.gh-button,
+.gh-form,
+.gh-content,
+.gh-page-title,
+.gh-list-title,
+.gh-content :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font);
+    letter-spacing: 0;
+}
+
+body {
+    line-break: strict;
+}
+
+/* 見出しだけ約物とかなを詰める。本文は等幅のまま読みやすさを優先する */
+.is-title,
+.gh-page-title,
+.gh-list-title,
+.gh-strata-layer-title,
+.gh-content :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    font-feature-settings: "palt";
+}
+
+.gh-button,
+.gh-content .kg-btn {
+    color: var(--ground);
+    background: var(--accent);
+}
+
+.gh-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.gh-navigation.is-left-logo .gh-navigation-menu {
+    margin: 0;
+}
+
+.gh-navigation-actions {
+    gap: 16px;
+}
+
+.gh-outer {
+    padding-inline: 24px;
+}
+
+/* 2. ページの頭 */
+.gh-page-head {
+    padding: 32px 24px 0;
+}
+
+.gh-page-head > * {
+    max-width: var(--measure);
+    margin-inline: auto;
+}
+
+.gh-page-title {
+    font-size: 3.2rem;
+    line-height: 1.4;
+}
+
+.gh-page-text {
+    font-size: 1.6rem;
+    line-height: 1.9;
+    color: var(--quiet);
+}
+
+.gh-page-title + .gh-page-text {
+    margin-top: 12px;
+}
+
+.gh-page-head .gh-page-portrait {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 0 16px max(0px, calc(50% - var(--measure) / 2));
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.gh-page-head .gh-author-meta {
+    margin-top: 16px;
+}
+
+/* 3. 記事一覧 */
+.gh-list {
+    max-width: calc(var(--measure) + 48px);
+    padding: 56px 24px 96px;
+    margin-inline: auto;
+}
+
+.gh-list-rows {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.gh-list-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+    align-items: start;
+}
+
+.gh-list-row + .gh-list-row {
+    margin-top: 48px;
+}
+
+.gh-list-row + .gh-list-row.is-year-start {
+    margin-top: 88px;
+}
+
+.gh-list-year {
+    grid-column: 1 / -1;
+    margin: 0 0 24px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--quiet);
+}
+
+.gh-list-link {
+    grid-column: 1;
+    color: inherit;
+    text-decoration: none;
+}
+
+.gh-list-link:hover {
+    opacity: 1;
+}
+
+.gh-list-title {
+    font-size: 2.3rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.gh-list-link:is(:hover, :focus-visible) .gh-list-title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+}
+
+.gh-list-excerpt {
+    display: -webkit-box;
+    margin-top: 6px;
+    overflow: hidden;
+    font-size: 1.5rem;
+    line-height: 1.8;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.gh-list-date {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--quiet);
+}
+
+.gh-list-date svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* 画像は題と「後の読み」の両方の右に置き、読みが記事から離れないようにする */
+.gh-list-image {
+    grid-row: span 2;
+    grid-column: 2;
+    margin-top: 6px;
+}
+
+.gh-list-image img {
+    width: 168px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+/* 後の記事からの読み。記事そのものは変えず、その下に付け足す。実線は本人の引用、破線は機械の推定 */
+.gh-list-readings {
+    grid-column: 1;
+    padding: 0;
+    margin: 14px 0 0;
+    font-size: 1.4rem;
+    line-height: 1.7;
+    list-style: none;
+}
+
+.gh-list-reading {
+    padding: 2px 0 2px 14px;
+    color: var(--quiet);
+    border-left: 2px solid var(--ink);
+}
+
+.gh-list-reading.is-inferred {
+    border-left: 2px dashed var(--quiet);
+}
+
+.gh-list-reading span {
+    display: inline-block;
+}
+
+.gh-list-reading a {
+    margin-right: 10px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.25em;
+}
+
+.gh-list-reading a:hover {
+    text-decoration-color: currentcolor;
+}
+
+.gh-list-more {
+    margin: 56px 0 0;
+    font-size: 1.6rem;
+}
+
+.gh-list-more a {
+    color: var(--accent);
+}
+
+/* 4. 記事ページ */
+.gh-article-header {
+    margin-block: 56px 48px;
+}
+
+.gh-article-tag,
+.gh-content a:not(.kg-btn, .kg-bookmark-container) {
+    color: var(--accent);
+}
+
+.gh-article-title.is-title {
+    font-size: clamp(2.8rem, 5vw, 3.8rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+.gh-article-excerpt {
+    margin-top: 16px;
+    font-size: 1.7rem;
+    line-height: 1.85;
+    letter-spacing: 0;
+    color: var(--quiet);
+}
+
+.gh-article-record {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    min-height: 26px;
+    margin-top: 20px;
+    font-size: 1.4rem;
+    color: var(--quiet);
+}
+
+.gh-article-record a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.gh-article-image {
+    grid-column: main;
+    margin-top: 32px;
+}
+
+.gh-article-image img {
+    border-radius: 4px;
+}
+
+.gh-content {
+    font-size: 1.7rem;
+    line-height: 1.95;
+}
+
+.gh-content > blockquote:not([class]) {
+    padding-left: 20px;
+    font-style: normal;
+    border-left: 2px solid var(--ink);
+}
+
+/* 5. 記事の前後にある記事 */
+.gh-strata-layers.gh-canvas {
+    margin-top: 72px;
+}
+
+.gh-strata-layers .gh-strata-layers-title {
+    font-family: var(--font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.gh-strata-layers-group {
+    margin-top: 48px;
+}
+
+.gh-strata-layers-list {
+    padding: 0;
+    margin: 0;
+}
+
+.gh-strata-layers-list .gh-strata-layer,
+.gh-strata-layers-list .gh-strata-layer:last-child {
+    display: block;
+    padding: 0;
+    margin-top: 24px;
+    border: 0;
+}
+
+.gh-strata-layer .gh-strata-layer-title {
+    display: block;
+    font-family: var(--font);
+    font-size: 1.8rem;
+    line-height: 1.6;
+    color: var(--ink);
+}
+
+.gh-strata-layer-badges,
+.gh-strata-layer-meta {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 0 12px;
+    margin-right: 12px;
+    font-size: 1.35rem;
+    color: var(--quiet);
+}
+
+.gh-strata-layer .gh-strata-badge {
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 400;
+    color: inherit;
+    background: none;
+    border: 0;
+}
+
+/* 機械が書いた読みには破線を添え、著者の文章と区別する */
+.gh-strata-layer-reason {
+    display: block;
+    padding-left: 14px;
+    margin-top: 8px;
+    font-size: 1.45rem;
+    line-height: 1.8;
+    color: var(--quiet);
+    border: 0 dashed var(--quiet);
+    border-left-width: 2px;
+}
+
+.gh-post-share {
+    border: 0;
+}
+
+.gh-post-share .gh-post-share-title {
+    font-family: var(--font);
+}
+
+.gh-comments {
+    margin-block: 72px;
+}
+
+/* 6. フッター */
+.gh-footer {
+    padding-top: 72px;
+    margin-top: 0;
+    font-size: 1.45rem;
+    background: var(--ground-quiet);
+}
+
+.gh-footer ::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+}
+
+.gh-footer .gh-form {
+    background: var(--ground);
+    border: 1px solid var(--line);
+}
+
+.gh-footer-signup-header.is-title {
+    font-size: 2.4rem;
+}
+
+@media (max-width: 600px) {
+    .gh-page-head {
+        padding-top: 16px;
+    }
+
+    .gh-list {
+        padding-block: 40px 72px;
+    }
+
+    .gh-list-row {
+        column-gap: 16px;
+    }
+
+    .gh-list-title {
+        font-size: 1.9rem;
+    }
+
+    /* 狭い画面では、読みを画像の下まで広げて折り返しを減らす */
+    .gh-list-image {
+        grid-row: auto;
+    }
+
+    .gh-list-readings {
+        grid-column: 1 / -1;
+    }
+
+    .gh-list-image img {
+        width: 96px;
+        aspect-ratio: 1;
+    }
+}

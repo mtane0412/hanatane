@@ -1,13 +1,13 @@
 {{!< default}}
-{{!-- 著者ページ: その人が書いた記事の層 --}}
+{{!-- 著者ページ: その人が書いた記事の一覧 --}}
 <main class="gh-main">
     {{#author}}
-        <header class="gh-sky is-low">
+        <header class="gh-page-head">
             {{#if profile_image}}
-                <img class="gh-sky-portrait" src="{{img_url profile_image size="s"}}" alt="">
+                <img class="gh-page-portrait" src="{{img_url profile_image size="s"}}" alt="">
             {{/if}}
-            <h1 class="gh-sky-title">{{name}}</h1>
-            {{#if bio}}<p class="gh-sky-text">{{bio}}</p>{{/if}}
+            <h1 class="gh-page-title">{{name}}</h1>
+            {{#if bio}}<p class="gh-page-text">{{bio}}</p>{{/if}}
             <footer class="gh-author-meta">
                         <div class="gh-author-social">
                             {{#if twitter}}
@@ -42,8 +42,7 @@
                             <div class="gh-author-location">{{location}}</div>
                         {{/if}}
                     </footer>
-            <span class="gh-sky-lamp" aria-hidden="true"></span>
         </header>
     {{/author}}
-    {{> "time-column"}}
+    {{> "post-list"}}
 </main>

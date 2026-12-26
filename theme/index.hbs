@@ -1,10 +1,9 @@
 {{!< default}}
-{{!-- ページ送り /page/N/ と記事一覧のコレクション。time-column.js がこのページから層を継ぎ足す --}}
+{{!-- ページ送り /page/N/ と記事一覧のコレクション。post-list.js がこのページから記事を継ぎ足す --}}
 <main class="gh-main">
-    <header class="gh-sky is-low">
-        <h1 class="gh-sky-title">{{@site.title}}</h1>
-        <p class="gh-sky-text">{{@site.description}}</p>
-        <span class="gh-sky-lamp" aria-hidden="true"></span>
+    <header class="gh-page-head">
+        <h1 class="gh-page-title">{{@site.title}}</h1>
+        <p class="gh-page-text">{{@site.description}}</p>
     </header>
-    {{> "time-column"}}
+    {{> "post-list"}}
 </main>

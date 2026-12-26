@@ -35,7 +35,7 @@
         <h2 class="gh-strata-layers-title">{{t "Layers above"}}</h2>
         <ul class="gh-strata-layers-list" data-strata-layers-list>
             {{#next_post}}
-                <li class="gh-bed gh-strata-layer" data-slug="{{slug}}" style="--y: {{date published_at format="YYYY"}}; --m: {{date published_at format="M"}}">
+                <li class="gh-strata-layer" data-slug="{{slug}}">
                     <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="adjacent">{{t "Directly above"}}</span></span>
                     <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
                     <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
@@ -43,7 +43,7 @@
             {{/next_post}}
             {{#get "posts" filter="tags:hash-ref-{{slug}}" limit="100" order="published_at asc" as |citing|}}
                 {{#foreach citing}}
-                    <li class="gh-bed gh-strata-layer" data-slug="{{slug}}" style="--y: {{date published_at format="YYYY"}}; --m: {{date published_at format="M"}}">
+                    <li class="gh-strata-layer" data-slug="{{slug}}">
                         <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="cited-by">{{t "Cites this"}}</span></span>
                         <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
                         <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
@@ -56,7 +56,7 @@
         <h2 class="gh-strata-layers-title">{{t "Layers below"}}</h2>
         <ul class="gh-strata-layers-list" data-strata-layers-list>
             {{#prev_post}}
-                <li class="gh-bed gh-strata-layer" data-slug="{{slug}}" style="--y: {{date published_at format="YYYY"}}; --m: {{date published_at format="M"}}">
+                <li class="gh-strata-layer" data-slug="{{slug}}">
                     <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="adjacent">{{t "Directly below"}}</span></span>
                     <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
                     <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
@@ -66,7 +66,7 @@
                 {{#match slug "~^" "hash-ref-"}}
                     {{#get "posts" filter="slug:'{{description}}'" limit="1" as |referenced|}}
                         {{#foreach referenced}}
-                            <li class="gh-bed gh-strata-layer" data-slug="{{slug}}" style="--y: {{date published_at format="YYYY"}}; --m: {{date published_at format="M"}}">
+                            <li class="gh-strata-layer" data-slug="{{slug}}">
                                 <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="cites">{{t "Cited"}}</span></span>
                                 <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
                                 <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>

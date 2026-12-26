@@ -1,10 +1,9 @@
 {{!< default}}
-{{!-- タグページ: その話題だけの層 --}}
+{{!-- タグページ: その話題の記事一覧 --}}
 <main class="gh-main">
-    <header class="gh-sky is-low">
-        <h1 class="gh-sky-title">{{tag.name}}</h1>
-        {{#if tag.description}}<p class="gh-sky-text">{{tag.description}}</p>{{/if}}
-        <span class="gh-sky-lamp" aria-hidden="true"></span>
+    <header class="gh-page-head">
+        <h1 class="gh-page-title">{{tag.name}}</h1>
+        {{#if tag.description}}<p class="gh-page-text">{{tag.description}}</p>{{/if}}
     </header>
-    {{> "time-column"}}
+    {{> "post-list"}}
 </main>

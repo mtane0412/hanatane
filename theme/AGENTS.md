@@ -21,7 +21,7 @@ Run the tests before opening a PR when theme files, generated assets, dependenci
 
 ## Design
 
-Read `DESIGN.md` before changing anything visual. One principle and one legend cover every page: a post is one bed, its color comes only from its age (`assets/css/tokens.css`, driven by `--y` / `--m` that templates print), and `partials/time-column.hbs` + `assets/js/time-column.js` draw every post list (home, pagination, tag, author). `gulp css` concatenates `screen.css`, `tokens.css`, `time-column.css` in that order, so later files override the parts inherited from Source. Fonts are self-hosted slices in `assets/fonts/zen/`, declared in `assets/css/fonts.css`.
+Read `DESIGN.md` before changing anything visual. `assets/css/tokens.css` holds every color and font; `assets/css/site.css` holds the layout. `partials/post-list.hbs` + `assets/js/post-list.js` draw every post list (home, pagination, tag, author). `gulp css` concatenates `screen.css`, `tokens.css`, `site.css` in that order, so later files override the parts inherited from Source. Fonts are self-hosted slices in `assets/fonts/m-plus-2/`, declared in `assets/css/fonts.css`.
 
 ## Related automation
 

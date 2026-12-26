@@ -19,14 +19,6 @@
     {{!-- Theme assets - use the {{asset}} helper to reference styles & scripts, this will take care of caching and cache-busting automatically --}}
     <link rel="stylesheet" type="text/css" href="{{asset "built/screen.css"}}">
 
-    {{!-- 今の年月。層の深さ(tokens.css)は、これと公開年月の差で決まる --}}
-    <style>
-        :root {
-            --now-y: {{date format="YYYY"}};
-            --now-m: {{date format="M"}};
-        }
-    </style>
-
     {{!-- Auto-generated og:image for posts without a feature image (must come before ghost_head) --}}
     {{> "auto-ogp"}}
 
@@ -34,7 +26,7 @@
     {{ghost_head}}
 
 </head>
-<body class="{{body_class}} gh-bed"{{#is "post"}}{{#post}} style="--y: {{date published_at format="YYYY"}}; --m: {{date published_at format="M"}}"{{/post}}{{/is}}>
+<body class="{{body_class}}">
 
 <div class="gh-viewport">
     

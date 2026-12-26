@@ -264,14 +264,8 @@
     function renderRow(row, section, group) {
         const labels = section.dataset;
         const item = document.createElement('li');
-        item.className = 'gh-bed gh-strata-layer';
+        item.className = 'gh-strata-layer';
         item.dataset.slug = row.slug;
-        // 行の背景は、その記事の深さの色にする(assets/css/tokens.css)
-        const depth = window.TimeColumn.depthOf(row.publishedAt);
-        if (depth) {
-            item.style.setProperty('--y', depth.year);
-            item.style.setProperty('--m', depth.month);
-        }
 
         const badges = document.createElement('span');
         badges.className = 'gh-strata-layer-badges';

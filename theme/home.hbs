@@ -1,10 +1,9 @@
 {{!< default}}
-{{!-- トップページ: 空(まだ何も積もっていない現在)から、記事の層が深部まで続く --}}
+{{!-- トップページ: このサイトが何かを 1 文で示し、すぐ記事一覧を始める --}}
 <main class="gh-main">
-    <header class="gh-sky">
-        <h1 class="gh-sky-title"><span>{{#foreach posts limit="1"}}{{t "The last post was {time}." time=(date published_at timeago="true")}}{{/foreach}}</span><span>{{t "Nothing has settled here yet."}}</span></h1>
-        <p class="gh-sky-text">{{@site.description}}</p>
-        <span class="gh-sky-lamp" aria-hidden="true"></span>
+    <header class="gh-page-head">
+        <h1 class="gh-visually-hidden">{{@site.title}}</h1>
+        <p class="gh-page-text">{{@site.description}}</p>
     </header>
-    {{> "time-column"}}
+    {{> "post-list"}}
 </main>

@@ -46,8 +46,8 @@ function hbs(done) {
 
 function css(done) {
     pump([
-        // 後に置いたファイルほど優先される。tokens.css と time-column.css が screen.css の既存部品を層の色へつなぎ替える
-        src(['assets/css/screen.css', 'assets/css/tokens.css', 'assets/css/time-column.css'], {sourcemaps: true}),
+        // 後に置いたファイルほど優先される。tokens.css と site.css が screen.css の既存部品を上書きする
+        src(['assets/css/screen.css', 'assets/css/tokens.css', 'assets/css/site.css'], {sourcemaps: true}),
         concat('screen.css'),
         postcss([
             easyimport,
