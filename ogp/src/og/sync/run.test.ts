@@ -30,7 +30,7 @@ const 記事一覧: GhostPost[] = [
 function createFakeClient(posts: GhostPost[]): GhostAdminClient {
 	return {
 		listPostsNeedingOgImage: vi.fn(async () => posts),
-		listPostsWithOgImage: vi.fn(async () => posts),
+		listPostsWithoutFeatureImage: vi.fn(async () => posts),
 		uploadImage: vi.fn(
 			async (_png: Uint8Array, filename: string) =>
 				`https://hanatane.net/content/images/${filename}`,
@@ -116,7 +116,8 @@ describe("syncOgImages", () => {
 		const 生成済み = {
 			...記事一覧[0],
 			og_image: "https://hanatane.net/content/images/2026/09/og-first.png",
-			twitter_image: "https://hanatane.net/content/images/2026/09/og-first.png",
+			twitter_image:
+				"https://hanatane.net/content/images/2026/09/og-first-1.png",
 		};
 		const 手作り = {
 			...記事一覧[1],
@@ -137,7 +138,10 @@ describe("syncOgImages", () => {
 			生成済み,
 			"https://hanatane.net/content/images/og-first.png",
 		);
-		// 元に戻せるよう、差し替える前の URL をログに残す
-		expect(logs.join("\n")).toContain(生成済み.og_image);
+		// 元に戻せるよう、差し替える前の URL を欄ごとにログへ残す
+		expect(logs.join("\n")).toContain(`og_image=${生成済み.og_image}`);
+		expect(logs.join("\n")).toContain(
+			`twitter_image=${生成済み.twitter_image}`,
+		);
 	});
 });

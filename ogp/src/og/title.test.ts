@@ -7,6 +7,7 @@ import {
 	TITLE_LINE_HEIGHT,
 	TITLE_MAX_HEIGHT,
 	TITLE_MAX_WIDTH,
+	TitleOverflowError,
 } from "./title";
 
 /** 全角 1 字を文字の大きさと同じ幅とみなし、行の幅を求める */
@@ -62,7 +63,30 @@ describe("layoutTitle", () => {
 	});
 
 	it("改行が多すぎて収まらない題はエラーにする", () => {
-		expect(() => layoutTitle("行\n".repeat(20))).toThrow(/収まりません/);
+		expect(() => layoutTitle("行\n".repeat(20))).toThrow(TitleOverflowError);
+	});
+
+	it.each([
+		// M PLUS 2 Bold の実際の字幅（文字の大きさに対する比。フォントの hmtx の値）
+		["W", 0.947],
+		["%", 0.937],
+		["M", 0.886],
+		["m", 0.868],
+		["@", 0.837],
+		["O", 0.831],
+		["G", 0.77],
+		["=", 0.749],
+		["~", 0.724],
+		["0", 0.647],
+	])("幅の広い半角文字 %s が並んでも枠からはみ出さない", (char, advance) => {
+		for (let count = 1; count <= 40; count++) {
+			const { fontSize, lines } = layoutTitle(char.repeat(count));
+			for (const line of lines) {
+				expect(line.length * advance * fontSize).toBeLessThanOrEqual(
+					TITLE_MAX_WIDTH,
+				);
+			}
+		}
 	});
 
 	it("英単語の途中では改行しない", () => {

@@ -19,8 +19,25 @@ export interface GhostPost {
 	twitter_image: string | null;
 }
 
-/** この処理が生成した画像の URL（ファイル名は run.ts の ogImageFilename。重複時は Ghost が連番を付ける） */
-const GENERATED_IMAGE_URL = /\/og-[^/]+\.png$/;
+/**
+ * アップロードするファイル名（Ghost 側で重複時は自動で連番が付く）
+ */
+export function ogImageFilename(slug: string): string {
+	return `og-${slug}.png`;
+}
+
+/**
+ * この処理がその記事のために生成した画像の URL かどうかを、ファイル名で判定する
+ *
+ * 手作りの画像（og-cover.png など）を取り違えないよう、記事の slug まで一致するものだけを認めます。
+ */
+function isGeneratedImage(url: string, slug: string): boolean {
+	const filename = url.slice(url.lastIndexOf("/") + 1);
+	// Ghost が付けた連番（og-<slug>-1.png）を外した名前でも比べる
+	return [filename, filename.replace(/-\d+\.png$/, ".png")].includes(
+		ogImageFilename(slug),
+	);
+}
 
 /**
  * feature_image が無く、og_image か twitter_image のどちらかが未設定の記事だけを返す
@@ -47,11 +64,13 @@ export function existingSocialImage(post: GhostPost): string | null {
  */
 export function selectPostsWithGeneratedImage(posts: GhostPost[]): GhostPost[] {
 	return posts.filter((post) => {
-		const images = [post.og_image, post.twitter_image].filter(Boolean);
+		const images = [post.og_image, post.twitter_image].filter(
+			(image): image is string => Boolean(image),
+		);
 		return (
 			!post.feature_image &&
 			images.length > 0 &&
-			images.every((image) => image && GENERATED_IMAGE_URL.test(image))
+			images.every((image) => isGeneratedImage(image, post.slug))
 		);
 	});
 }

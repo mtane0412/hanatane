@@ -27,6 +27,13 @@ describe("parseOgpParams", () => {
 		);
 	});
 
+	it("改行が多すぎて画像に収まらない title は OgpParamError を投げる", () => {
+		const title = Array(20).fill("行").join("\n");
+		expect(() => parseOgpParams(new URLSearchParams({ title }))).toThrow(
+			OgpParamError,
+		);
+	});
+
 	it("長すぎる title は OgpParamError を投げる", () => {
 		expect(() =>
 			parseOgpParams(new URLSearchParams({ title: "あ".repeat(201) })),

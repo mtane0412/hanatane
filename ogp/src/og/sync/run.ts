@@ -9,6 +9,7 @@ import type { OgpRenderParams } from "@/og/params";
 import type { GhostAdminClient } from "./ghost-admin";
 import {
 	existingSocialImage,
+	ogImageFilename,
 	selectPostsNeedingOgImage,
 	selectPostsWithGeneratedImage,
 } from "./plan";
@@ -31,13 +32,6 @@ export interface SyncOgImagesResult {
 	updated: string[];
 }
 
-/**
- * アップロードするファイル名（Ghost 側で重複時は自動で連番が付く）
- */
-function ogImageFilename(slug: string): string {
-	return `og-${slug}.png`;
-}
-
 export async function syncOgImages({
 	client,
 	render,
@@ -46,7 +40,7 @@ export async function syncOgImages({
 	log,
 }: SyncOgImagesOptions): Promise<SyncOgImagesResult> {
 	const posts = regenerate
-		? selectPostsWithGeneratedImage(await client.listPostsWithOgImage())
+		? selectPostsWithGeneratedImage(await client.listPostsWithoutFeatureImage())
 		: selectPostsNeedingOgImage(await client.listPostsNeedingOgImage());
 	const planned = posts.map((post) => post.slug);
 	if (posts.length === 0) {
@@ -69,7 +63,9 @@ export async function syncOgImages({
 		} else {
 			if (existing) {
 				// 元の画像は Ghost に残るため、この URL を設定し直せば戻せる
-				log(`${post.slug}: 差し替え前の画像 ${existing}`);
+				log(
+					`${post.slug}: 差し替え前の画像 og_image=${post.og_image} twitter_image=${post.twitter_image}`,
+				);
 			}
 			const png = await render({ title: post.title });
 			imageUrl = await client.uploadImage(png, ogImageFilename(post.slug));

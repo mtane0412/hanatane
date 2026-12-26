@@ -72,7 +72,7 @@ describe("createGhostAdminClient", () => {
 		).toMatch(/^Ghost [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
 	});
 
-	it("作り直しの対象として、公開済みかつ画像設定済みの記事を取得する", async () => {
+	it("作り直しの対象として、公開済みかつ feature_image の無い記事を取得する", async () => {
 		const { calls, fetchImpl } = createFakeFetch(() => ({
 			posts: [{ id: "p1" }],
 		}));
@@ -81,9 +81,9 @@ describe("createGhostAdminClient", () => {
 			apiKey: APIキー,
 			fetchImpl,
 		});
-		expect(await client.listPostsWithOgImage()).toEqual([{ id: "p1" }]);
+		expect(await client.listPostsWithoutFeatureImage()).toEqual([{ id: "p1" }]);
 		expect(new URL(calls[0].url).searchParams.get("filter")).toBe(
-			"status:published+feature_image:null+og_image:-null",
+			"status:published+feature_image:null",
 		);
 	});
 

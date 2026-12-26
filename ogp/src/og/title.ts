@@ -26,6 +26,16 @@ const BALANCE_STEP = 0.5;
 /** BudouX パーサーはモジュール単位で 1 回だけ生成する */
 const parser = loadDefaultJapaneseParser();
 
+/**
+ * タイトルが最小の文字の大きさでも枠に収まらないときに投げるエラー
+ */
+export class TitleOverflowError extends Error {
+	constructor(title: string) {
+		super(`タイトルが画像に収まりません: ${title}`);
+		this.name = "TitleOverflowError";
+	}
+}
+
 export interface TitleLayout {
 	/** 文字の大きさ（px） */
 	fontSize: number;
@@ -36,17 +46,17 @@ export interface TitleLayout {
 /**
  * 文字列の幅を、文字の大きさに対する比で見積もる
  *
- * 行が枠からはみ出さないよう、M PLUS 2 Bold の実際の字幅より広めに見積もります。
+ * 行が枠からはみ出さないよう、M PLUS 2 Bold の実際の字幅（フォントの hmtx の値）以上に見積もります。
  */
 function estimateWidth(text: string): number {
 	let width = 0;
 	for (const char of text) {
-		if (/[A-Z@%&]/.test(char)) {
-			width += 0.75;
-		} else if (/[mwMW]/.test(char)) {
+		if (/[GMOQWmw@%]/.test(char)) {
 			width += 0.95;
+		} else if (/[A-Z&=~<>+#]/.test(char)) {
+			width += 0.75;
 		} else if (/[ -~]/.test(char)) {
-			width += 0.62;
+			width += 0.65;
 		} else {
 			width += 1;
 		}
@@ -110,7 +120,7 @@ function wrapBalanced(units: string[], limit: number): string[] {
  * 最小の大きさでも収まらない単位だけは、文字単位で改行します。
  *
  * @param title - 記事タイトル（`\n` による手動改行を含んでよい）
- * @throws 最小の大きさでも枠に収まらない場合（文字が欠けた画像を作らないため）
+ * @throws {TitleOverflowError} 最小の大きさでも枠に収まらない場合（文字が欠けた画像を作らないため）
  */
 export function layoutTitle(title: string): TitleLayout {
 	const paragraphs = title.split("\n").map(splitIntoUnits);
@@ -132,5 +142,5 @@ export function layoutTitle(title: string): TitleLayout {
 			return { fontSize, lines };
 		}
 	}
-	throw new Error(`タイトルが画像に収まりません: ${title}`);
+	throw new TitleOverflowError(title);
 }

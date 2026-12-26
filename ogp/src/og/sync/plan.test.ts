@@ -67,7 +67,10 @@ describe("existingSocialImage", () => {
 });
 
 describe("selectPostsWithGeneratedImage", () => {
-	const 生成画像 = "https://hanatane.net/content/images/2026/12/og-first-1.png";
+	const 生成画像 =
+		"https://hanatane.net/content/images/2026/12/og-workers-ogp-1.png";
+	const ogで始まる手作りの画像 =
+		"https://hanatane.net/content/images/2026/12/og-cover.png";
 	const 手作りの画像 =
 		"https://hanatane.net/content/images/2025/12/ogp-1767186802570-1.png";
 
@@ -75,7 +78,14 @@ describe("selectPostsWithGeneratedImage", () => {
 		const posts: GhostPost[] = [
 			{ ...基本記事, id: "自動", og_image: 生成画像, twitter_image: 生成画像 },
 			{ ...基本記事, id: "片方だけ", og_image: 生成画像 },
+			{ ...基本記事, id: "X用だけ残っている", twitter_image: 生成画像 },
 			{ ...基本記事, id: "手作り", og_image: 手作りの画像 },
+			{
+				...基本記事,
+				id: "ogで始まる手作り",
+				og_image: ogで始まる手作りの画像,
+				twitter_image: ogで始まる手作りの画像,
+			},
 			{
 				...基本記事,
 				id: "X用だけ手作り",
@@ -93,6 +103,7 @@ describe("selectPostsWithGeneratedImage", () => {
 		expect(selectPostsWithGeneratedImage(posts).map((p) => p.id)).toEqual([
 			"自動",
 			"片方だけ",
+			"X用だけ残っている",
 		]);
 	});
 });

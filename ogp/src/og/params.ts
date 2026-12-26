@@ -6,6 +6,8 @@
  * 以前のデザインで使っていた site・author・gradient は、指定されていても無視します。
  */
 
+import { layoutTitle, TitleOverflowError } from "./title";
+
 /** タイトルの最大文字数（これを超える入力は拒否する） */
 export const MAX_TITLE_LENGTH = 200;
 
@@ -33,7 +35,7 @@ export class OgpParamError extends Error {
  * クエリパラメータを解析して `OgpRenderParams` を返す
  *
  * @param searchParams - リクエスト URL のクエリ
- * @throws {OgpParamError} title が無い、または長すぎる場合
+ * @throws {OgpParamError} title が無い、長すぎる、または画像に収まらない場合
  */
 export function parseOgpParams(searchParams: URLSearchParams): OgpRenderParams {
 	const title = searchParams.get("title")?.trim();
@@ -44,6 +46,14 @@ export function parseOgpParams(searchParams: URLSearchParams): OgpRenderParams {
 		throw new OgpParamError(
 			`title は ${MAX_TITLE_LENGTH} 文字以内で指定してください`,
 		);
+	}
+	try {
+		layoutTitle(title);
+	} catch (error) {
+		if (error instanceof TitleOverflowError) {
+			throw new OgpParamError(error.message);
+		}
+		throw error;
 	}
 
 	return { title };
