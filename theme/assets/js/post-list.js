@@ -267,7 +267,12 @@
             console.error('[post-list] ' + error.message);
         });
         requestDetails();
-        initMore(section, list, refresh);
+        // 行を指したまま画面を広げた場合にも、要約と画像を取る
+        window.addEventListener('resize', requestDetails);
+        initMore(section, list, function () {
+            refresh();
+            render(current);
+        });
     }
 
     /** 次のページの記事を継ぎ足す。失敗したらリンクを残し、読者が自分で進めるようにする */
@@ -289,10 +294,14 @@
                 return response.text();
             }).then(function (html) {
                 const next = new DOMParser().parseFromString(html, 'text/html');
+                const rows = next.querySelectorAll('[data-list-rows] > [data-slug]');
+                if (!rows.length) {
+                    throw new Error('次のページに記事の一覧がありませんでした');
+                }
                 const known = new Set(Array.from(list.children, function (row) {
                     return row.dataset.slug;
                 }));
-                next.querySelectorAll('[data-list-rows] > [data-slug]').forEach(function (row) {
+                rows.forEach(function (row) {
                     if (!known.has(row.dataset.slug)) {
                         list.appendChild(document.importNode(row, true));
                     }

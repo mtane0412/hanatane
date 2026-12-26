@@ -64,7 +64,8 @@ function fonts(done) {
     pump([
         src('assets/css/fonts.css'),
         postcss([cssnano()]),
-        dest('assets/built/')
+        dest('assets/built/'),
+        livereload()
     ], handleError(done));
 }
 
@@ -107,7 +108,7 @@ function zipper(done) {
     ], handleError(done));
 }
 
-const cssWatcher = () => watch('assets/css/**', css);
+const cssWatcher = () => watch('assets/css/**', parallel(css, fonts));
 const jsWatcher = () => watch('assets/js/**', js);
 const hbsWatcher = () => watch(['*.hbs', 'partials/**/*.hbs'], hbs);
 const localesWatcher = () => watch('./locales-local/**/*.json', mergeLocales());
