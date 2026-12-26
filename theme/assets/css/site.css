@@ -173,8 +173,11 @@ body {
 }
 
 .gh-list-title svg {
+    display: inline;
     width: 13px;
     height: 13px;
+    margin-left: 4px;
+    vertical-align: -1px;
 }
 
 .gh-list-count {
@@ -412,9 +415,9 @@ body {
     margin-block: 72px;
 }
 
-/* 埋め込み側は明暗を宣言しないため、揃えておかないと暗い画面で地が白く塗られる */
-.gh-comments iframe,
-.gh-content iframe {
+/* 埋め込み側は明暗を宣言しないため、揃えておかないと暗い画面で地が白く塗られる。
+   コメント欄・記事内の埋め込みのほか、Ghost が全ページに足す購読ボタン(Portal)も対象にする */
+iframe {
     color-scheme: light;
 }
 
