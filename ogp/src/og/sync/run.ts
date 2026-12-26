@@ -8,10 +8,10 @@
 import type { OgpRenderParams } from "@/og/params";
 import type { GhostAdminClient } from "./ghost-admin";
 import {
-	buildRenderParams,
 	existingSocialImage,
-	selectGradient,
+	ogImageFilename,
 	selectPostsNeedingOgImage,
+	selectPostsWithGeneratedImage,
 } from "./plan";
 
 export interface SyncOgImagesOptions {
@@ -20,6 +20,8 @@ export interface SyncOgImagesOptions {
 	render: (params: OgpRenderParams) => Promise<Uint8Array<ArrayBuffer>>;
 	/** true なら対象を表示するだけで何も書き換えない */
 	dryRun: boolean;
+	/** true なら、以前に自動生成した画像を今のデザインで描き直して差し替える */
+	regenerate?: boolean;
 	log: (message: string) => void;
 }
 
@@ -30,22 +32,16 @@ export interface SyncOgImagesResult {
 	updated: string[];
 }
 
-/**
- * アップロードするファイル名（Ghost 側で重複時は自動で連番が付く）
- */
-function ogImageFilename(slug: string): string {
-	return `og-${slug}.png`;
-}
-
 export async function syncOgImages({
 	client,
 	render,
 	dryRun,
+	regenerate = false,
 	log,
 }: SyncOgImagesOptions): Promise<SyncOgImagesResult> {
-	const posts = selectPostsNeedingOgImage(
-		await client.listPostsNeedingOgImage(),
-	);
+	const posts = regenerate
+		? selectPostsWithGeneratedImage(await client.listPostsWithoutFeatureImage())
+		: selectPostsNeedingOgImage(await client.listPostsNeedingOgImage());
 	const planned = posts.map((post) => post.slug);
 	if (posts.length === 0) {
 		log("OGP 画像が必要な記事はありません");
@@ -57,24 +53,21 @@ export async function syncOgImages({
 		return { planned, updated: [] };
 	}
 
-	// 全記事が生成済み画像の再利用で済む場合はサイト名の取得も不要
-	const needsRender = posts.some((post) => !existingSocialImage(post));
-	const siteTitle = needsRender ? await client.getSiteTitle() : "";
 	const updated: string[] = [];
 	for (const post of posts) {
-		let imageUrl = existingSocialImage(post);
-		if (imageUrl) {
-			log(`${post.slug}: 生成済みの画像を再利用します → ${imageUrl}`);
+		const existing = existingSocialImage(post);
+		let imageUrl: string;
+		if (existing && !regenerate) {
+			log(`${post.slug}: 生成済みの画像を再利用します → ${existing}`);
+			imageUrl = existing;
 		} else {
-			const choice = selectGradient(post);
-			log(
-				choice.source === "tag"
-					? `${post.slug}: タグ ${choice.tag} からグラデーション ${choice.gradient} を選びました`
-					: `${post.slug}: 対応するタグが無いため、slug のハッシュでグラデーション ${choice.gradient} を選びました`,
-			);
-			const png = await render(
-				buildRenderParams(post, siteTitle, choice.gradient),
-			);
+			if (existing) {
+				// 元の画像は Ghost に残るため、この URL を設定し直せば戻せる
+				log(
+					`${post.slug}: 差し替え前の画像 og_image=${post.og_image} twitter_image=${post.twitter_image}`,
+				);
+			}
+			const png = await render({ title: post.title });
 			imageUrl = await client.uploadImage(png, ogImageFilename(post.slug));
 		}
 		await client.setSocialImages(post, imageUrl);

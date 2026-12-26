@@ -46,10 +46,10 @@ export function createAdminToken(
  * OGP 事前生成が利用する Admin API 操作
  */
 export interface GhostAdminClient {
-	/** サイト名（OGP 画像に描くサイト名として使う） */
-	getSiteTitle(): Promise<string>;
-	/** 公開済みで feature_image が無く、og_image か twitter_image が未設定の記事を著者・タグ込みで取得する */
+	/** 公開済みで feature_image が無く、og_image か twitter_image が未設定の記事を取得する */
 	listPostsNeedingOgImage(): Promise<GhostPost[]>;
+	/** 公開済みで feature_image が無い記事をすべて取得する（作り直しの対象は plan.ts で絞り込む） */
+	listPostsWithoutFeatureImage(): Promise<GhostPost[]>;
 	/** PNG をアップロードし、公開 URL を返す */
 	uploadImage(png: Uint8Array<ArrayBuffer>, filename: string): Promise<string>;
 	/** 記事の og_image と twitter_image に同じ画像を設定する（updated_at による楽観ロック付き） */
@@ -108,26 +108,26 @@ export function createGhostAdminClient({
 		return (await response.json()) as T;
 	}
 
-	return {
-		async getSiteTitle() {
-			const { site } = await request<{ site: { title: string } }>(
-				"GET",
-				"/site/",
-			);
-			return site.title;
-		},
+	/** NQL の条件に合う記事をすべて取得する */
+	async function listPosts(filter: string): Promise<GhostPost[]> {
+		const { posts } = await request<{ posts: GhostPost[] }>(
+			"GET",
+			`/posts/?limit=all&filter=${encodeURIComponent(filter)}`,
+		);
+		return posts;
+	}
 
-		async listPostsNeedingOgImage() {
-			const filter = encodeURIComponent(
-				// NQL: 括弧内のカンマは OR
+	return {
+		// NQL: 括弧内のカンマは OR
+		listPostsNeedingOgImage: () =>
+			listPosts(
 				"status:published+feature_image:null+(og_image:null,twitter_image:null)",
-			);
-			const { posts } = await request<{ posts: GhostPost[] }>(
-				"GET",
-				`/posts/?limit=all&filter=${filter}&include=authors,tags`,
-			);
-			return posts;
-		},
+			),
+
+		// og_image と twitter_image の -null を OR でつなぐと、Ghost は 0 件を返す(2026-12 に本番で確認)。
+		// そのため画像の有無では絞り込まず、呼び出し側で選ぶ
+		listPostsWithoutFeatureImage: () =>
+			listPosts("status:published+feature_image:null"),
 
 		async uploadImage(png, filename) {
 			const form = new FormData();

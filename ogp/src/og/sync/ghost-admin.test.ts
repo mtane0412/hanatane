@@ -48,7 +48,7 @@ describe("createAdminToken", () => {
 });
 
 describe("createGhostAdminClient", () => {
-	it("公開済みかつ画像未設定の記事を著者込みで取得する", async () => {
+	it("公開済みかつ画像未設定の記事を取得する", async () => {
 		const { calls, fetchImpl } = createFakeFetch(() => ({
 			posts: [{ id: "p1" }],
 		}));
@@ -66,23 +66,25 @@ describe("createGhostAdminClient", () => {
 		expect(url.searchParams.get("filter")).toBe(
 			"status:published+feature_image:null+(og_image:null,twitter_image:null)",
 		);
-		expect(url.searchParams.get("include")).toBe("authors,tags");
 		expect(url.searchParams.get("limit")).toBe("all");
 		expect(
 			(calls[0].init.headers as Record<string, string>).Authorization,
 		).toMatch(/^Ghost [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
 	});
 
-	it("サイト名を取得する", async () => {
-		const { fetchImpl } = createFakeFetch(() => ({
-			site: { title: "はなしのタネ" },
+	it("作り直しの対象として、公開済みかつ feature_image の無い記事を取得する", async () => {
+		const { calls, fetchImpl } = createFakeFetch(() => ({
+			posts: [{ id: "p1" }],
 		}));
 		const client = createGhostAdminClient({
 			adminUrl: "https://hanatane.net",
 			apiKey: APIキー,
 			fetchImpl,
 		});
-		expect(await client.getSiteTitle()).toBe("はなしのタネ");
+		expect(await client.listPostsWithoutFeatureImage()).toEqual([{ id: "p1" }]);
+		expect(new URL(calls[0].url).searchParams.get("filter")).toBe(
+			"status:published+feature_image:null",
+		);
 	});
 
 	it("PNG を multipart で images/upload に送り、URL を返す", async () => {
@@ -148,6 +150,6 @@ describe("createGhostAdminClient", () => {
 			apiKey: APIキー,
 			fetchImpl,
 		});
-		await expect(client.getSiteTitle()).rejects.toThrow(/401/);
+		await expect(client.listPostsNeedingOgImage()).rejects.toThrow(/401/);
 	});
 });

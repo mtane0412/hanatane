@@ -21,9 +21,6 @@ describe("renderOgpPng", () => {
 		const png = await renderOgpPng(
 			{
 				title: "Cloudflare Workers で OGP 画像を自動生成する",
-				siteName: "はなしのタネ",
-				authorName: "たねのぶ",
-				gradient: "purple",
 			},
 			resources,
 		);

@@ -23,20 +23,22 @@ function toArrayBuffer(buffer: Buffer): ArrayBuffer {
 }
 
 /**
- * フォント・wasm・著者アイコンをディスクから読み込む
+ * フォント・wasm・ロゴ・著者アイコンをディスクから読み込む
  */
 export async function loadResourcesFromDisk(): Promise<OgpRenderResources> {
 	const read = (path: string) => readFile(new URL(path, `file://${REPO_ROOT}`));
-	const [font, yoga, resvg, icon] = await Promise.all([
-		read("public/fonts/LINESeedJP_OTF_Bd.otf"),
+	const [font, yoga, resvg, logo, icon] = await Promise.all([
+		read("public/fonts/MPLUS2-Bold.ttf"),
 		read("node_modules/satori/yoga.wasm"),
 		read("node_modules/@resvg/resvg-wasm/index_bg.wasm"),
+		read("public/logo.png"),
 		read("public/default_icon512.png"),
 	]);
 	return {
 		fontBold: toArrayBuffer(font),
 		yogaWasm: await WebAssembly.compile(yoga),
 		resvgWasm: await WebAssembly.compile(resvg),
+		logo: toArrayBuffer(logo),
 		authorIcon: toArrayBuffer(icon),
 	};
 }
