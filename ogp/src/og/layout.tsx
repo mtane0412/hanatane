@@ -65,7 +65,8 @@ export function buildOgpElement(
 				padding: PADDING,
 				backgroundColor: "#ffffff",
 				color: "#161716",
-				fontFamily: FONT_FAMILY,
+				// 数字で始まる語を含む名前は、引用符が無いとブラウザが無効な値として捨てる(Satori は引用符を外して照合する)
+				fontFamily: `"${FONT_FAMILY}"`,
 			}}
 		>
 			<div
