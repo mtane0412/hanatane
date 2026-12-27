@@ -511,7 +511,11 @@ summary.gh-strata-layers-title {
     display: flex;
     gap: 24px;
     align-items: center;
-    margin-top: 24px;
+    margin-block: 24px;
+}
+
+.gh-connect-signin a:not(.gh-button) {
+    text-decoration: underline;
 }
 
 .gh-comments {

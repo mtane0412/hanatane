@@ -56,9 +56,11 @@
                 <div class="gh-connect">
                     <p>{{t "Sign in to connect your accounts"}}</p>
                     <div class="gh-connect-signin">
-                        <a class="gh-button" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
-                        <a href="#/portal/signup/free" data-portal="signup/free">{{t "Sign up for free"}}</a>
+                        <a class="gh-button" href="#/portal/signup/free" data-portal="signup/free">{{t "Sign up for free"}}</a>
+                        <a href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
                     </div>
+                    {{!-- 未登録のメールアドレスで「ログイン」しても、Ghost はメールを送らずに送信済みと表示するため --}}
+                    <p class="gh-connect-note">{{t "Sign in email note"}}</p>
                 </div>
             {{/if}}
         </section>
