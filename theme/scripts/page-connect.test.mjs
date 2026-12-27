@@ -93,6 +93,17 @@ test('未ログインの人には、ログインと登録の案内だけを出�
     assert.ok(!html.includes('data-connect-provider'), html);
 });
 
+test('未ログインの人には登録を先に勧め、未登録だとログインのメールが届かないことを伝える', () => {
+    const {document} = new JSDOM(render(null)).window;
+    // Ghost は、未登録のメールアドレスで「ログイン」しても、メールを送らずに送信済みと表示する
+    const [first, second] = document.querySelectorAll('.gh-connect-signin a');
+    assert.equal(first.dataset.portal, 'signup/free');
+    assert.ok(first.classList.contains('gh-button'));
+    assert.equal(second.dataset.portal, 'signin');
+    assert.ok(!second.classList.contains('gh-button'));
+    assert.match(document.querySelector('.gh-connect').textContent, /登録していないメールアドレスには、ログイン用のメールが届きません/);
+});
+
 test('未連携のサービスには「連携する」、連携済みのサービスには「連携を外す」を出す', async () => {
     const page = await open({
         responses: {'GET /connect/api/status': () => Response.json({twitch: true, discord: false})}
