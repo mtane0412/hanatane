@@ -1,6 +1,43 @@
 {
   "posts": [
     {
+      "slug": "20261227-best-buys-2026",
+      "title": "買ってよかったもの2026",
+      "url": "https://hanatane.net/20261227-best-buys-2026/",
+      "publishedAt": "2026-12-27T12:30:40.000Z",
+      "refs": [],
+      "inferredRefs": [
+        {
+          "slug": "devenv-2026",
+          "type": "updates",
+          "reason": "Ghosttyの分割画面で複数のClaude Codeを並列に回す開発環境を書いた記事から、M2 Airのメモリ不足を理由にMacBook Pro M5へ乗り換えている。",
+          "strength": 0.25
+        },
+        {
+          "slug": "20261029-muse-home-agent",
+          "type": "continues",
+          "reason": "Home Assistantのコネクタで家のセンサを家のエージェントに渡した記事の続きで、Frigateの検出イベントを通じてエージェントに視覚を与える作業を進めている。",
+          "strength": 0.19
+        },
+        {
+          "slug": "first-hunt",
+          "type": "revisits",
+          "reason": "初猟で解体を見せてもらった記事から、先輩猟師の勧めでガットフック付きスキナーナイフを買い、皮剥ぎという同じ課題に道具の面から戻っている。",
+          "strength": 0.53
+        }
+      ],
+      "summary": "2026年に買ってよかったものを6つ挙げた記事。猫用の電動おもちゃは猫が夢中になるが電池を大量に使う。JetKVMは出先から自宅のWindows機を操作でき、SSHのロック解除などに役立った。先輩猟師の勧めでガットフック付きスキナーナイフを買った。整備済みのiPad Pro M4は放送大学の面接授業でレジュメへの書き込みに使った。MacBook Pro M5はメモリ不足を解消し、Appleの値上げ前に買えた。Frigate+では自宅カメラの物体検出モデルをClaude Codeとアノテーションして育て、エージェントの視覚を育てる作業として続けるとしている。",
+      "icon": "tech",
+      "annotator": "claude-opus-5-5",
+      "annotatedAt": "2026-12-27T12:32:07Z",
+      "paneCol": 1,
+      "paneLanes": {
+        "devenv-2026": 2,
+        "20261029-muse-home-agent": 0,
+        "first-hunt": 0
+      }
+    },
+    {
       "slug": "20261220-getting-cold",
       "title": "寒くなってきた",
       "url": "https://hanatane.net/20261220-getting-cold/",
@@ -40,7 +77,7 @@
       "paneLanes": {
         "first-hunt": 0,
         "window-film": 2,
-        "1x4-cat-tower": 3,
+        "1x4-cat-tower": 2,
         "xiaomi-pet-feeder-with-ha-n8n": 5
       }
     },
@@ -117,7 +154,7 @@
       "paneCol": 1,
       "paneLanes": {
         "20261029-muse-home-agent": 1,
-        "read-gtd": 2
+        "read-gtd": 3
       }
     },
     {
@@ -151,7 +188,7 @@
       "annotatedAt": "2026-10-29T14:38:49Z",
       "paneCol": 1,
       "paneLanes": {
-        "floor-server-and-me": 7,
+        "floor-server-and-me": 0,
         "diet-declaration-2023": 0,
         "devenv-2026": 2
       }
@@ -215,12 +252,6 @@
           "strength": 0.92
         },
         {
-          "slug": "why-ghost",
-          "type": "revisits",
-          "reason": "Ghost を選んだ当時の条件だった「書くことに集中する」に、3 年後に整備の作業を LLM へ委ねる仕組みの側面から戻っている。",
-          "strength": 0.64
-        },
-        {
           "slug": "writing-gap",
           "type": "revisits",
           "reason": "書くコストの高さで書けないという課題に、整えずに書き殴って投げても投稿できる体制という別の解き方で戻っている。"
@@ -234,7 +265,6 @@
       "paneLanes": {
         "implementation-hyperstrata": 1,
         "hyperstrata": 0,
-        "why-ghost": 0,
         "writing-gap": 7
       }
     },
@@ -472,7 +502,7 @@
       "annotatedAt": "2026-09-10T04:53:17Z",
       "paneCol": 1,
       "paneLanes": {
-        "ghost-migration-from-pro-to-selfhost": 0
+        "ghost-migration-from-pro-to-selfhost": 7
       }
     },
     {
@@ -917,7 +947,7 @@
       "annotatedAt": "2026-09-10T04:52:12Z",
       "paneCol": 1,
       "paneLanes": {
-        "most-influential-studies": 6
+        "most-influential-studies": 5
       }
     },
     {
@@ -928,22 +958,14 @@
       "refs": [
         "ghost-mailgun-setup"
       ],
-      "inferredRefs": [
-        {
-          "slug": "why-ghost",
-          "type": "updates",
-          "reason": "フルマネージドを理由にGhostを選んだ以前の判断を、運用コスト削減のためセルフホストへ切り替え覆した",
-          "strength": 0.86
-        }
-      ],
+      "inferredRefs": [],
       "summary": "hanatane.netのGhostを、年間300ドルのGhost Pro Creatorプランから、さくらのVPS（RAM 1GB、Debian、Docker）でのセルフホストへ移行した記録。動機は運営コストの削減と、Dockerでセルフホストが容易になったこと。手順は、Docker公式イメージでのGhost起動、Ghostサポートから取得した画像を含むコンテンツの移行、CaddyによるHTTPS化とCloudflare Proxyの有効化、Stripe接続を旧サイトで切断し新サイトで再接続してからのメンバーのインポート、Mailgunの設定、swap追加、Cloudflareのキャッシュ設定。PinturaとCloudinaryは見送った。",
       "icon": "tech",
       "annotator": "claude-opus-5-6",
       "annotatedAt": "2026-12-27T02:24:09Z",
       "paneCol": 4,
       "paneLanes": {
-        "ghost-mailgun-setup": 4,
-        "why-ghost": 5
+        "ghost-mailgun-setup": 4
       }
     },
     {
@@ -1075,7 +1097,7 @@
       "paneCol": 1,
       "paneLanes": {
         "8f2024": 1,
-        "act4-reflection": 3
+        "act4-reflection": 0
       }
     },
     {
@@ -1121,7 +1143,7 @@
       "annotatedAt": "2026-09-10T04:52:24Z",
       "paneCol": 1,
       "paneLanes": {
-        "topanga-13": 5
+        "topanga-13": 6
       }
     },
     {
@@ -1338,7 +1360,7 @@
       "paneCol": 1,
       "paneLanes": {
         "road-to-master-from-scratch": 4,
-        "topanga-13": 5,
+        "topanga-13": 0,
         "2024-week9": 2,
         "restart-twitch": 0
       }
@@ -1441,7 +1463,7 @@
       "paneCol": 1,
       "paneLanes": {
         "2024-week7": 1,
-        "topanga-13": 5
+        "topanga-13": 0
       }
     },
     {
@@ -1902,12 +1924,6 @@
           "reason": "書けなかった原因を分析した過去の記事を踏まえ、2024年は通知なし更新へ方針転換すると述べている。"
         },
         {
-          "slug": "why-ghost",
-          "type": "updates",
-          "reason": "Ghostのニュースレター形式が更新の敷居を上げたと判明し、運用方針の見直しを述べている。",
-          "strength": 0.82
-        },
-        {
           "slug": "tanehouse-2023",
           "type": "continues",
           "reason": "家購入後の移住・引っ越し完了とDIY・スマートホーム化の進捗を1年の総括として続報している。"
@@ -1926,7 +1942,6 @@
       "paneLanes": {
         "tanehouse-2023": 1,
         "writing-gap": 0,
-        "why-ghost": 0,
         "progress-of-tanehouse": 3
       }
     },
@@ -2161,7 +2176,7 @@
       "annotatedAt": "2026-09-10T04:51:15Z",
       "paneCol": 1,
       "paneLanes": {
-        "diet-declaration-2023": 2,
+        "diet-declaration-2023": 0,
         "street-fighter6": 2
       }
     },
@@ -2184,7 +2199,7 @@
       "annotatedAt": "2026-09-10T04:51:15Z",
       "paneCol": 1,
       "paneLanes": {
-        "diet-declaration-2023": 2
+        "diet-declaration-2023": 0
       }
     },
     {
@@ -2249,21 +2264,13 @@
       "url": "https://hanatane.net/writing-gap/",
       "publishedAt": "2023-06-04T22:00:44.000Z",
       "refs": [],
-      "inferredRefs": [
-        {
-          "slug": "why-ghost",
-          "type": "continues",
-          "reason": null
-        }
-      ],
+      "inferredRefs": [],
       "summary": null,
       "icon": "journal",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
       "paneCol": 1,
-      "paneLanes": {
-        "why-ghost": 0
-      }
+      "paneLanes": {}
     },
     {
       "slug": "hometown-tour-on-google-maps",
@@ -2329,8 +2336,7 @@
       "refs": [
         "expectation-control",
         "most-influential-studies",
-        "went-to-special-exhibition",
-        "why-ghost"
+        "went-to-special-exhibition"
       ],
       "inferredRefs": [],
       "summary": null,
@@ -2340,9 +2346,8 @@
       "paneCol": 2,
       "paneLanes": {
         "expectation-control": 2,
-        "most-influential-studies": 4,
-        "went-to-special-exhibition": 3,
-        "why-ghost": 1
+        "most-influential-studies": 1,
+        "went-to-special-exhibition": 3
       }
     },
     {
@@ -2365,7 +2370,7 @@
       "icon": "journal",
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 4,
+      "paneCol": 1,
       "paneLanes": {
         "went-to-special-exhibition": 3
       }
@@ -2396,20 +2401,6 @@
       "annotator": "claude-sonnet-5",
       "annotatedAt": "2026-09-10T04:51:15Z",
       "paneCol": 3,
-      "paneLanes": {}
-    },
-    {
-      "slug": "why-ghost",
-      "title": "なぜブログプラットフォームにGhostを選んだか",
-      "url": "https://hanatane.net/why-ghost/",
-      "publishedAt": "2023-04-02T22:00:08.000Z",
-      "refs": [],
-      "inferredRefs": [],
-      "summary": "ブログプラットフォームにGhostを選んだ理由を説明する記事。最重視した条件は、保守に手を取られず書くことに集中できるフルマネージドであることと、ターゲティング広告を載せずメンバーシップモデルで運用できることの2点である。候補のnote、Medium、Substackは、トップページのUI、日本人ユーザーの少なさ、英語UI、日本にニュースレター文化がないことなどを理由に見送った。Ghostは月額料金が高く最安のStarterプランは機能が限られるが、月額5ドルのpaid member2人で費用を賄えることや、制限が「小さく始める」ことに作用する点をむしろ利点と捉えた。公開後すぐ有料メンバーが付いたと報告して終わる。",
-      "icon": "tech",
-      "annotator": "claude-sonnet-5",
-      "annotatedAt": "2026-09-10T04:51:15Z",
-      "paneCol": 1,
       "paneLanes": {}
     }
   ]
