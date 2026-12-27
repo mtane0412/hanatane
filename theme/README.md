@@ -17,6 +17,7 @@ This theme has lots of code comments to help explain what's going on just by rea
 - `index.hbs` - The main template to generate a list of posts
 - `post.hbs` - The template used to render individual posts
 - `page.hbs` - Used for individual pages
+- `page-odai.hbs` - Used only for the page with the slug `odai` (お題箱). Same as `page.hbs` plus the comments section
 - `tag.hbs` - Used for tag archives, eg. "all posts tagged with `news`"
 - `author.hbs` - Used for author archives, eg. "all posts written by Jamie"
 
