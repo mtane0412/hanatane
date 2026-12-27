@@ -515,6 +515,21 @@ iframe {
     border: 1px solid var(--line);
 }
 
+/* 入力欄の上にボタンを重ねず横に並べる。狭い画面で、入力中のアドレスがボタンの下に隠れるのを防ぐ */
+.gh-footer .gh-form-input {
+    position: static;
+    flex: 1;
+    min-width: 0;
+    padding-inline-end: 12px;
+}
+
+.gh-footer .gh-form .gh-button {
+    position: relative;
+    right: auto;
+    flex: none;
+    margin-inline-end: 6px;
+}
+
 .gh-footer-signup-header.is-title {
     font-size: 2.4rem;
 }
