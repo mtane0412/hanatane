@@ -27,3 +27,7 @@ for (const key of paywallKeys) {
         assert.match(translations[key] ?? '', /[ぁ-んァ-ヶ一-龠]/);
     });
 }
+
+test('登録画面を開くボタンの言葉が、ヘッダー・登録フォームと限定コンテンツの案内で揃っている', () => {
+    assert.equal(translations.Subscribe, translations['Subscribe now']);
+});
