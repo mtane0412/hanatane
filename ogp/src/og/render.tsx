@@ -49,7 +49,7 @@ function toPngDataUrl(bytes: ArrayBuffer): string {
  * OGP 画像を PNG として生成する
  *
  * @param params - 表示するテキスト
- * @param resources - フォント・wasm・ロゴ・アイコン
+ * @param resources - フォント・wasm・ロゴ
  * @returns PNG のバイト列
  */
 export async function renderOgpPng(
@@ -58,10 +58,7 @@ export async function renderOgpPng(
 ): Promise<Uint8Array<ArrayBuffer>> {
 	await ensureInitialized(resources);
 
-	const element = buildOgpElement(params, {
-		logo: toPngDataUrl(resources.logo),
-		authorIcon: toPngDataUrl(resources.authorIcon),
-	});
+	const element = buildOgpElement(params, toPngDataUrl(resources.logo));
 	const svg = await satori(element, {
 		width: OGP_WIDTH,
 		height: OGP_HEIGHT,

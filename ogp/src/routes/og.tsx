@@ -3,7 +3,7 @@
  *
  * `GET /og?title=...` で PNG を返します。
  * Ghost テーマ側はこの URL を `og:image` に指定して利用します。
- * フォント・ロゴ・著者アイコンは静的アセット（ASSETS バインディング）から読み込み、
+ * フォントとロゴは静的アセット（ASSETS バインディング）から読み込み、
  * モジュール単位でキャッシュします。
  */
 
@@ -20,9 +20,6 @@ const FONT_PATH = "/fonts/MPLUS2-Bold.ttf";
 
 /** 静的アセット内のロゴのパス */
 const LOGO_PATH = "/logo.png";
-
-/** 静的アセット内の著者アイコンパス */
-const AUTHOR_ICON_PATH = "/default_icon512.png";
 
 /** 生成画像のキャッシュ指示（ブラウザ 1 日、エッジ 1 年） */
 const CACHE_CONTROL = "public, max-age=86400, s-maxage=31536000";
@@ -53,11 +50,9 @@ function loadResources(origin: string): Promise<OgpRenderResources> {
 		resourcesPromise = Promise.all([
 			fetchAsset(FONT_PATH, origin),
 			fetchAsset(LOGO_PATH, origin),
-			fetchAsset(AUTHOR_ICON_PATH, origin),
-		]).then(([fontBold, logo, authorIcon]) => ({
+		]).then(([fontBold, logo]) => ({
 			fontBold,
 			logo,
-			authorIcon,
 			yogaWasm,
 			resvgWasm,
 		}));

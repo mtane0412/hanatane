@@ -20,7 +20,7 @@ export const Route = createRootRoute({
 			{
 				name: "description",
 				content:
-					"ブログ用のOGP画像を簡単に作成・ダウンロードできるツールです。記事タイトルや著者情報を入力して、カスタムOGP画像を生成できます。",
+					"ブログ用のOGP画像を簡単に作成・ダウンロードできるツールです。記事タイトルを入力して、カスタムOGP画像を生成できます。",
 			},
 			// Open Graph Protocol
 			{
@@ -30,7 +30,7 @@ export const Route = createRootRoute({
 			{
 				property: "og:description",
 				content:
-					"ブログ用のOGP画像を簡単に作成・ダウンロードできるツールです。記事タイトルや著者情報を入力して、カスタムOGP画像を生成できます。",
+					"ブログ用のOGP画像を簡単に作成・ダウンロードできるツールです。記事タイトルを入力して、カスタムOGP画像を生成できます。",
 			},
 			{
 				property: "og:image",
@@ -56,7 +56,7 @@ export const Route = createRootRoute({
 			{
 				name: "twitter:description",
 				content:
-					"ブログ用のOGP画像を簡単に作成・ダウンロードできるツールです。記事タイトルや著者情報を入力して、カスタムOGP画像を生成できます。",
+					"ブログ用のOGP画像を簡単に作成・ダウンロードできるツールです。記事タイトルを入力して、カスタムOGP画像を生成できます。",
 			},
 			{
 				name: "twitter:image",
@@ -64,6 +64,11 @@ export const Route = createRootRoute({
 			},
 		],
 		links: [
+			{
+				rel: "icon",
+				type: "image/svg+xml",
+				href: "/icon.svg",
+			},
 			{
 				rel: "stylesheet",
 				href: appCss,

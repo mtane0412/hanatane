@@ -32,8 +32,6 @@ export interface OgpSize {
 export interface OgpConfig {
 	/** 記事タイトル */
 	articleTitle: string;
-	/** 著者アイコンのURL（DataURLまたはHTTP URL） */
-	authorIconUrl: string;
 	/** 選択されたサイズプリセット */
 	selectedSize: OgpSizePreset;
 }

@@ -63,6 +63,8 @@ body {
 
 .gh-navigation-logo img,
 .gh-footer-logo img {
+    /* ロゴの画像は余白を含まないため、文字の高さがそのまま表示の高さになる */
+    max-height: 24px;
     filter: var(--logo-filter);
 }
 
