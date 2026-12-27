@@ -10,8 +10,9 @@
  * | GET /connect/api/broadcaster/start | 配信者の Twitch 認可を始める |
  * | GET /connect/api/broadcaster/callback | 配信者の認可を保存する |
  *
- * 本人確認: callback 以外は、Ghost の本人確認トークンを Authorization ヘッダーで受け取る。
- * 他サイトからはこのヘッダーを付けられないため、CSRF の対策を兼ねる。
+ * 本人確認: 会員の操作では、Ghost のログインの Cookie を Ghost に渡し、誰がログイン中かを尋ねる。
+ * Cookie は他サイトからの呼び出しにも付き得るため、X-Connect-Request ヘッダーがある呼び出しだけを受け付ける
+ * （他サイトからはこのヘッダーを付けられない）。
  * callback は認可画面からの遷移でヘッダーを付けられないため、start で保存した署名付き Cookie を使う。
  * Cookie と URL の state が一致するときだけ連携し、他人が作った URL で別人のアカウントが
  * 連携されるのを防ぐ。
@@ -252,10 +253,12 @@ export function createApp({
 			return callback(request, provider);
 		}
 
-		const token = request.headers
-			.get("Authorization")
-			?.match(/^Bearer (.+)$/)?.[1];
-		const memberId = token ? await ghost.identifyMember(token) : null;
+		if (!request.headers.has("X-Connect-Request")) {
+			return respondError(403, "連携ページから操作してください");
+		}
+		const memberId = await ghost.identifyMember(
+			request.headers.get("Cookie") ?? "",
+		);
 		if (!memberId) return respondError(401, "ログインが必要です");
 
 		if (route === "GET /status") {

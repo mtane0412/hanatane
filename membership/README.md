@@ -25,8 +25,8 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 
 画面は Ghost の固定ページ `/connect/`、API は同じドメインの `/connect/api/*` で動く Worker です。Ghost に slug が `connect` のページを公開するまで、画面は表示されません。
 
-1. 画面が Ghost の `/members/api/session` から本人確認トークンを受け取り、API に送る
-2. API がトークンの署名を Ghost の公開鍵（`/members/.well-known/jwks.json`）で検証し、Admin API で会員の ID を引く
+1. 画面が API を呼ぶ。同じドメインなので、Ghost のログインの Cookie も一緒に送られる
+2. API がその Cookie を Ghost の `/members/api/member/` に渡してログイン中の会員を尋ね、Admin API で会員の ID を引く
 3. 連携を始めた会員を署名付き Cookie に保存し、Twitch / Discord の認可画面へ移動する
 4. 認可画面から戻ったら、Cookie と URL の `state` が一致することを確かめて、アカウントの ID を保存する
 
@@ -115,6 +115,7 @@ Ghost 6.63.0 で確認した内容です。
 - 会員の一覧は、`include=tiers` を指定しないとティアを返さない（1人分の取得では返る）
 - ティアの期限 `expiry_at` は、データベースの種類によって文字列か数値（ミリ秒）で返る（SQLite では数値）
 - 期限切れの付与は1日1回の処理で外れ、対象は前日（UTC）までに期限を迎えたもの（ソースで確認）
+- `/members/api/session` が返す本人確認トークンは使えない。本番の Ghost は署名の鍵が 1024 ビットで、`jose` が検証を拒否する（新しく作った Ghost の鍵は 2048 ビットなので、`local/` では再現しない）
 
 ## 開発
 
