@@ -3,11 +3,11 @@
  *
  * partials/post-list.hbs が出す一覧(公開日の降順、1 記事 1 行)に、次の 4 つを足す。
  *   1. 公開年が変わるところに年の見出しを置く
- *   2. assets/graph.json から、後の記事に参照された数を行の右端に置く
- *   3. 記事を指す(フォーカスする)と、関係のある記事だけを残してほかを薄くし、右の欄に画像・要約・関係のある記事を出す。
+ *   2. assets/graph.json から、関連記事の数を行の右端に置く
+ *   3. 記事を指す(フォーカスする)と、関連記事だけを残してほかを薄くし、右の欄に画像・要約・関連記事を出す。
  *      本人の引用は実線、機械の推定は破線の下線で区別する(CSS)
  *   4. 末尾の [data-list-more] が近づいたら次のページの記事を継ぎ足す
- * 記事ページでは、参照した記事の本数を [data-readings-note] に出す。
+ * 記事ページでは、関連記事の数を [data-readings-note] に出す。
  * 要約と画像は、右の欄が出る幅の画面でだけ Content API から取る。
  * graph.json や Content API の取得に失敗した場合は console.error に出し、関係に関わる表示だけを省く。
  */
@@ -25,45 +25,23 @@
         return date && date.getUTCFullYear();
     }
 
-    /** 記事ごとの、後の記事からの読み(新しい順)。同じ記事からの引用と推定が重なるときは引用だけを残す */
-    function collectReadings(posts) {
-        const readings = {};
-        const add = function (slug, post, human) {
-            (readings[slug] = readings[slug] || []).push({post: post, human: human});
-        };
-        posts.slice().sort(function (a, b) {
-            return Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-        }).forEach(function (post) {
-            const cited = new Set(post.refs);
-            cited.forEach(function (slug) {
-                add(slug, post, true);
-            });
-            new Set(post.inferredRefs.map(function (ref) {
-                return ref.slug;
-            })).forEach(function (slug) {
-                if (!cited.has(slug)) {
-                    add(slug, post, false);
-                }
-            });
-        });
-        return readings;
-    }
-
-    /** 記事ごとの、関係のある記事。引用した側・された側の両方から引ける({slug: {相手の slug: 'cited' | 'inferred'}}) */
+    /** 記事ごとの、関連記事。引用した側・された側の両方から引ける({slug: {相手の slug: 'cited' | 'inferred'}}) */
     function collectRelations(posts) {
         const relations = {};
-        const readings = collectReadings(posts);
-        const link = function (from, to, kind) {
-            relations[from] = relations[from] || {};
-            if (relations[from][to] !== 'cited') {
-                relations[from][to] = kind;
-            }
+        const link = function (a, b, kind) {
+            [[a, b], [b, a]].forEach(function (pair) {
+                const found = relations[pair[0]] = relations[pair[0]] || {};
+                if (found[pair[1]] !== 'cited') {
+                    found[pair[1]] = kind;
+                }
+            });
         };
-        Object.keys(readings).forEach(function (slug) {
-            readings[slug].forEach(function (reading) {
-                const kind = reading.human ? 'cited' : 'inferred';
-                link(slug, reading.post.slug, kind);
-                link(reading.post.slug, slug, kind);
+        posts.forEach(function (post) {
+            post.refs.forEach(function (slug) {
+                link(post.slug, slug, 'cited');
+            });
+            post.inferredRefs.forEach(function (ref) {
+                link(post.slug, ref.slug, 'inferred');
             });
         });
         return relations;
@@ -129,17 +107,17 @@
         });
     }
 
-    /** 後の記事から参照された数を行の右端に置く。処理済みの行は飛ばす */
-    function markCounts(rows, readings, label) {
+    /** 関連記事の数を行の右端に置く。処理済みの行は飛ばす */
+    function markCounts(rows, relations, label) {
         rows.forEach(function (row) {
-            const found = readings[row.dataset.slug];
+            const found = relations[row.dataset.slug];
             if (!found || row.querySelector('.gh-list-count')) {
                 return;
             }
             const link = document.createElement('a');
             link.className = 'gh-list-count';
             link.href = row.dataset.url + '#gh-strata-readings';
-            link.textContent = label.replace('%', found.length);
+            link.textContent = label.replace('%', Object.keys(found).length);
             row.appendChild(link);
         });
     }
@@ -198,7 +176,6 @@
         const list = section.querySelector('[data-list-rows]');
         const preview = section.querySelector('[data-list-preview]');
         let posts = [];
-        let readings = {};
         let relations = {};
         let details = {};
         let detailsRequested = false;
@@ -210,7 +187,7 @@
 
         function refresh() {
             markYears(rows(), section.dataset.labelYear);
-            markCounts(rows(), readings, section.dataset.labelCount);
+            markCounts(rows(), relations, section.dataset.labelCount);
         }
 
         /** 要約と画像を 1 度だけ取る。右の欄が隠れる幅では取らず、画面を広げて行を指したときに取る */
@@ -259,7 +236,6 @@
         });
         loadPosts(section.dataset.graphUrl).then(function (loaded) {
             posts = loaded;
-            readings = collectReadings(posts);
             relations = collectRelations(posts);
             refresh();
             render(current);
@@ -321,12 +297,12 @@
         observer.observe(more);
     }
 
-    /** 記事ページの日付の横に、読み返した記事の本数を出す */
+    /** 記事ページの日付の横に、関連記事の数を出す */
     function initReadingsNote(note) {
         loadPosts(note.dataset.graphUrl).then(function (posts) {
-            const found = collectReadings(posts)[note.dataset.currentSlug];
+            const found = collectRelations(posts)[note.dataset.currentSlug];
             if (found) {
-                note.textContent = note.dataset.label.replace('%', found.length);
+                note.textContent = note.dataset.label.replace('%', Object.keys(found).length);
                 note.hidden = false;
             }
         }).catch(function (error) {
@@ -334,7 +310,7 @@
         });
     }
 
-    window.PostList = {collectReadings: collectReadings, collectRelations: collectRelations, thumbnailOf: thumbnailOf, yearOf: yearOf};
+    window.PostList = {collectRelations: collectRelations, thumbnailOf: thumbnailOf, yearOf: yearOf};
 
     if (typeof document !== 'undefined') {
         document.querySelectorAll('[data-post-list]').forEach(initList);

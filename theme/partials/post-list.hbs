@@ -1,10 +1,10 @@
 {{!--
     記事の索引。1 記事を 1 行にし、公開日の降順に並べる。トップ・ページ送り・タグ・著者のすべてで使う。
-    JavaScript が無効でもこのまま読める。assets/js/post-list.js が、年の区切り・後の記事から参照された数・
+    JavaScript が無効でもこのまま読める。assets/js/post-list.js が、年の区切り・関連記事の数・
     関係のある記事の浮き上がり・右の欄(要約と画像)・継ぎ足し読み込みを足す。
     要約と画像は HTML に入れると最初の表示が遅れるため、右の欄が出る幅の画面でだけ Content API から取る。
 --}}
-<section class="gh-list" data-post-list data-graph-url="{{asset "graph.json"}}" data-api-url="{{content_api_url}}" data-api-key="{{content_api_key}}" data-label-year="{{t "Year %"}}" data-label-count="{{t "Cited by %"}}" data-label-related="{{t "Related posts"}}">
+<section class="gh-list" data-post-list data-graph-url="{{asset "graph.json"}}" data-api-url="{{content_api_url}}" data-api-key="{{content_api_key}}" data-label-year="{{t "Year %"}}" data-label-count="{{t "Related %"}}" data-label-related="{{t "Related posts"}}">
     <ol class="gh-list-rows" data-list-rows>
         {{#foreach posts}}
             <li class="gh-list-row" data-slug="{{slug}}" data-url="{{url}}" data-published="{{published_at}}">

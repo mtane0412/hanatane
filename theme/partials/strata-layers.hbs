@@ -1,80 +1,60 @@
-{{!-- Hyperstrata: 本文下の他記事へのリンクを「上の層(後の記事)」「下の層(前の記事)」の 2 グループに束ねる(#42)。
-      地層では記事の位置は上(後)か下(前)しか無いため、出所(時間の隣接・人間の引用・研究者の注釈)の違いは
-      各行のバッジ(data-strata-badge)で示す。
-        - adjacent: Ghost の next_post(直上)/ prev_post(直下)
-        - cites:    現在記事が引用している記事(引用タグ #ref-<slug>。scripts/hyperstrata-sync.mjs が自動付与する)
-        - cited-by: 現在記事を引用している後の記事
-        - continues / revisits / updates: 研究者の注釈(posts/strata/)。assets/js/strata-layers.js が graph.json から足す
-      JavaScript 無しでも隣接と引用はサーバー描画で出る。直下の記事が引用先でもある場合は同じ slug の行が 2 つ並ぶが、
-      JS が data-slug で 1 行に統合し、経過日数(data-label-*)の書き込みと現在記事に近い順の並べ替えも行う。
-      発掘記録(details)は現在記事の要約であり他記事へのリンクではないため、リンク群より前に置く。
-      該当が無いグループ/セクションは CSS(:has)で隠す。
-      Cited by の limit は Ghost の get ヘルパーが limit="all" を非推奨としているため上限100件とする。
-      next_post と prev_post は入れ子にすると内側の文脈が隣の記事に変わるため、別のグループに分けて書く --}}
+{{!-- 本文の下に、AI による要約・関連記事・前後の記事を出す。
+      - 関連記事: 現在記事との関係を各行の文言で示す。JavaScript 無しでも、本文で紹介した記事(引用タグ #ref-<slug>。
+        scripts/hyperstrata-sync.mjs が自動付与する)と、この記事を紹介した後の記事は出る。
+        assets/js/strata-layers.js が graph.json の注釈(posts/strata/)を足し、同じ記事を 1 行にまとめて新しい順に並べる
+      - 前後の記事: 公開順の隣で、内容の関係は無いことも多いため、関連記事とは分ける
+      要約は別の記事へのリンクではないため先頭に置く。該当が無い部分は CSS(:has)で隠す。
+      get の limit は、Ghost が limit="all" を非推奨としているため上限 100 件とする。
+      prev_post と next_post は入れ子にすると内側の文脈が隣の記事に変わるため、並べて書く --}}
 <section id="gh-strata-readings" class="gh-strata-layers gh-canvas" data-strata-layers
     data-current-slug="{{slug}}"
-    data-current-published="{{published_at}}"
     data-strata-graph-url="{{asset "graph.json"}}"
-    data-label-later="{{t "% days later"}}"
-    data-label-earlier="{{t "% days earlier"}}"
-    data-label-one-later="{{t "1 day later"}}"
-    data-label-one-earlier="{{t "1 day earlier"}}"
-    data-label-adjacent-above="{{t "Directly above"}}"
-    data-label-adjacent-below="{{t "Directly below"}}"
-    data-label-cites="{{t "Cited"}}"
-    data-label-cited-by="{{t "Cites this"}}"
-    data-label-continues="{{t "Continues"}}"
-    data-label-revisits="{{t "Revisits"}}"
-    data-label-updates="{{t "Updates"}}">
+    data-label-cites="{{t "Mentioned in this post"}}"
+    data-label-cited-by="{{t "Mentions this post"}}"
+    data-label-continues-later="{{t "Continues this story"}}"
+    data-label-continues-earlier="{{t "Before this story"}}"
+    data-label-revisits="{{t "Same theme"}}"
+    data-label-updates-later="{{t "Rethinks this story"}}"
+    data-label-updates-earlier="{{t "Before the rethink"}}">
     <details class="gh-strata-record" data-strata-record hidden>
-        <summary class="gh-strata-layers-title">{{t "Excavation record"}}</summary>
+        <summary class="gh-strata-layers-title">{{t "Summary by AI"}}</summary>
         <p class="gh-strata-record-summary" data-strata-record-summary></p>
-        <p class="gh-strata-record-meta" data-strata-record-meta data-label-annotator="{{t "Excavated by"}}"></p>
+        <p class="gh-strata-record-meta" data-strata-record-meta></p>
     </details>
-    <div class="gh-strata-layers-group" data-strata-layers-group="above">
-        <h2 class="gh-strata-layers-title">{{t "Layers above"}}</h2>
+    <div class="gh-strata-layers-group">
+        <h2 class="gh-strata-layers-title">{{t "Related posts"}}</h2>
         <ul class="gh-strata-layers-list" data-strata-layers-list>
-            {{#next_post}}
-                <li class="gh-strata-layer" data-slug="{{slug}}">
-                    <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="adjacent">{{t "Directly above"}}</span></span>
-                    <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
-                    <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
-                </li>
-            {{/next_post}}
-            {{#get "posts" filter="tags:hash-ref-{{slug}}" limit="100" order="published_at asc" as |citing|}}
+            {{#get "posts" filter="tags:hash-ref-{{slug}}" limit="100" order="published_at desc" as |citing|}}
                 {{#foreach citing}}
-                    <li class="gh-strata-layer" data-slug="{{slug}}">
-                        <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="cited-by">{{t "Cites this"}}</span></span>
+                    <li class="gh-strata-layer" data-slug="{{slug}}" data-kind="cited-by">
+                        <span class="gh-strata-layer-meta"><span>{{t "Mentions this post"}}</span><time datetime="{{published_at}}">{{date published_at format="YYYY年M月D日"}}</time></span>
                         <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
-                        <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
                     </li>
                 {{/foreach}}
             {{/get}}
-        </ul>
-    </div>
-    <div class="gh-strata-layers-group" data-strata-layers-group="below">
-        <h2 class="gh-strata-layers-title">{{t "Layers below"}}</h2>
-        <ul class="gh-strata-layers-list" data-strata-layers-list>
-            {{#prev_post}}
-                <li class="gh-strata-layer" data-slug="{{slug}}">
-                    <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="adjacent">{{t "Directly below"}}</span></span>
-                    <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
-                    <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
-                </li>
-            {{/prev_post}}
             {{#foreach tags visibility="all"}}
                 {{#match slug "~^" "hash-ref-"}}
                     {{#get "posts" filter="slug:'{{description}}'" limit="1" as |referenced|}}
                         {{#foreach referenced}}
-                            <li class="gh-strata-layer" data-slug="{{slug}}">
-                                <span class="gh-strata-layer-badges"><span class="gh-strata-badge" data-strata-badge="cites">{{t "Cited"}}</span></span>
+                            <li class="gh-strata-layer" data-slug="{{slug}}" data-kind="cites">
+                                <span class="gh-strata-layer-meta"><span>{{t "Mentioned in this post"}}</span><time datetime="{{published_at}}">{{date published_at format="YYYY年M月D日"}}</time></span>
                                 <a class="gh-strata-layer-title" href="{{url}}">{{title}}</a>
-                                <span class="gh-strata-layer-meta"><time datetime="{{published_at}}">{{date}}</time><span data-strata-layer-gap></span></span>
                             </li>
                         {{/foreach}}
                     {{/get}}
                 {{/match}}
             {{/foreach}}
         </ul>
+        <p class="gh-strata-layers-note">{{t "AI wrote the notes on how posts are related."}}</p>
     </div>
 </section>
+<nav class="gh-post-nav gh-canvas" aria-label="{{t "Previous and next posts"}}">
+    <div class="gh-post-nav-links">
+        {{#prev_post}}
+            <a rel="prev" href="{{url}}"><span>{{t "Previous post"}}</span>{{title}}</a>
+        {{/prev_post}}
+        {{#next_post}}
+            <a rel="next" href="{{url}}"><span>{{t "Next post"}}</span>{{title}}</a>
+        {{/next_post}}
+    </div>
+</nav>
