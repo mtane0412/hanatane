@@ -69,6 +69,7 @@ describe("Twitch サブスク中の人への付与", () => {
 		expect(plan(createLink(), freeMember).ghost).toEqual({
 			kind: "grant",
 			tiers: [{ id: COFFEE_TIER_ID, expiresAt: SEVEN_DAYS_LATER }],
+			currentExpiresAt: null,
 			grantExpiresAt: SEVEN_DAYS_LATER,
 		});
 	});
@@ -94,6 +95,7 @@ describe("Twitch サブスク中の人への付与", () => {
 		).toEqual({
 			kind: "extend",
 			tiers: [{ id: COFFEE_TIER_ID, expiresAt: SEVEN_DAYS_LATER }],
+			currentExpiresAt: expiresAt,
 			grantExpiresAt: SEVEN_DAYS_LATER,
 		});
 	});
@@ -270,6 +272,15 @@ describe("Stripe で支払い中の人", () => {
 		).toEqual({
 			kind: "clear-expiry",
 			tiers: [{ id: COFFEE_TIER_ID, expiresAt: null }],
+		});
+	});
+
+	it("手動で変えた期限は、有料になっていても消さない", () => {
+		const link = createLink({
+			grantExpiresAt: new Date("2027-01-05T00:00:00.000Z"),
+		});
+		expect(plan(link, paidWithLeftoverExpiry).ghost).toEqual({
+			kind: "release",
 		});
 	});
 

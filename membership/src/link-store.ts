@@ -33,12 +33,26 @@ export interface LinkStore {
 	 *
 	 * 注意: Discord の連携を外すときは、先に Ghost Subscriber ロールを外し、成功してから呼ぶこと。
 	 * 先に呼ぶと Discord の ID が失われ、ロールを外す相手が分からなくなる。
+	 *
+	 * @param accountId 外すアカウント。別のアカウントに替わっていたら何もしない
 	 */
-	unlinkAccount(ghostMemberId: string, provider: Provider): Promise<void>;
-	/** Ghost に付与・延長する前に、その期限を適用待ちとして記録する */
-	beginGrant(ghostMemberId: string, expiresAt: Date): Promise<void>;
-	/** Ghost の更新に成功した後に、適用待ちの期限を適用済みにする */
-	confirmGrant(ghostMemberId: string): Promise<void>;
+	unlinkAccount(
+		ghostMemberId: string,
+		provider: Provider,
+		accountId: string,
+	): Promise<void>;
+	/**
+	 * Ghost に付与・延長する前に、新しい期限（next）を適用待ちとして記録する
+	 *
+	 * 今 Ghost に付いている期限（current）も適用済みとして記録し直す。前回の確定に失敗していると、
+	 * その期限の記録は適用待ちの欄にしか無く、上書きすると同期の付与だと分からなくなるため。
+	 */
+	beginGrant(
+		ghostMemberId: string,
+		expiresAt: { current: Date | null; next: Date },
+	): Promise<void>;
+	/** Ghost の更新に成功した後に、その期限を適用済みにする。適用待ちの期限と違えばエラーにする */
+	confirmGrant(ghostMemberId: string, expiresAt: Date): Promise<void>;
 	/** 付与の記録を消す */
 	clearGrant(ghostMemberId: string): Promise<void>;
 	/** 連携情報をすべて消す。`unlinkAccount` と同じく、先に Discord のロールを外すこと */
@@ -107,22 +121,23 @@ export function createLinkStore(db: D1Database): LinkStore {
 				: "another-account-linked";
 		},
 
-		async unlinkAccount(ghostMemberId, provider) {
+		async unlinkAccount(ghostMemberId, provider, accountId) {
+			const column = ACCOUNT_COLUMNS[provider];
 			await db
 				.prepare(
-					`UPDATE member_links SET ${ACCOUNT_COLUMNS[provider]} = NULL WHERE ghost_member_id = ?1`,
+					`UPDATE member_links SET ${column} = NULL WHERE ghost_member_id = ?1 AND ${column} = ?2`,
 				)
-				.bind(ghostMemberId)
+				.bind(ghostMemberId, accountId)
 				.run();
 		},
 
-		async beginGrant(ghostMemberId, expiresAt) {
+		async beginGrant(ghostMemberId, { current, next }) {
 			const updated = await db
 				.prepare(
-					`UPDATE member_links SET pending_grant_expires_at = ?2
+					`UPDATE member_links SET grant_expires_at = ?2, pending_grant_expires_at = ?3
 					 WHERE ghost_member_id = ?1 RETURNING ghost_member_id`,
 				)
-				.bind(ghostMemberId, expiresAt.toISOString())
+				.bind(ghostMemberId, current?.toISOString() ?? null, next.toISOString())
 				.first();
 			// 記録できないまま Ghost に付与すると、同期による付与だと分からなくなる
 			if (!updated) {
@@ -132,18 +147,20 @@ export function createLinkStore(db: D1Database): LinkStore {
 			}
 		},
 
-		async confirmGrant(ghostMemberId) {
+		async confirmGrant(ghostMemberId, expiresAt) {
 			const updated = await db
 				.prepare(
 					`UPDATE member_links
 					 SET grant_expires_at = pending_grant_expires_at, pending_grant_expires_at = NULL
-					 WHERE ghost_member_id = ?1 AND pending_grant_expires_at IS NOT NULL
+					 WHERE ghost_member_id = ?1 AND pending_grant_expires_at = ?2
 					 RETURNING ghost_member_id`,
 				)
-				.bind(ghostMemberId)
+				.bind(ghostMemberId, expiresAt.toISOString())
 				.first();
 			if (!updated) {
-				throw new Error(`適用待ちの付与がありません: ${ghostMemberId}`);
+				throw new Error(
+					`適用待ちの期限が、確定しようとした期限と一致しません: ${ghostMemberId}`,
+				);
 			}
 		},
 

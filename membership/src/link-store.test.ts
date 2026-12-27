@@ -77,11 +77,17 @@ describe("アカウントの連携", () => {
 			"another-account-linked",
 		);
 
-		await store.unlinkAccount(YAMADA, "discord");
+		await store.unlinkAccount(YAMADA, "discord", "古いアカウント");
 		expect(await store.linkAccount(YAMADA, "discord", "新しいアカウント")).toBe(
 			"linked",
 		);
 	});
+});
+
+it("解除の処理中に別のアカウントへ替わっていたら、新しい連携は消さない", async () => {
+	await store.linkAccount(YAMADA, "discord", "新しいアカウント");
+	await store.unlinkAccount(YAMADA, "discord", "古いアカウント");
+	expect((await store.list())[0]?.discordUserId).toBe("新しいアカウント");
 });
 
 describe("付与の記録", () => {
@@ -90,13 +96,13 @@ describe("付与の記録", () => {
 	it("適用待ちとして記録し、確定すると適用済みになり、消せる", async () => {
 		await store.linkAccount(YAMADA, "twitch", "tw-1");
 
-		await store.beginGrant(YAMADA, expiresAt);
+		await store.beginGrant(YAMADA, { current: null, next: expiresAt });
 		expect((await store.list())[0]).toMatchObject({
 			grantExpiresAt: null,
 			pendingGrantExpiresAt: expiresAt,
 		});
 
-		await store.confirmGrant(YAMADA);
+		await store.confirmGrant(YAMADA, expiresAt);
 		expect((await store.list())[0]).toMatchObject({
 			grantExpiresAt: expiresAt,
 			pendingGrantExpiresAt: null,
@@ -112,25 +118,51 @@ describe("付与の記録", () => {
 	it("延長を始めても、確定するまで適用済みの期限は残る", async () => {
 		const extendedExpiresAt = new Date("2027-01-09T00:00:00.000Z");
 		await store.linkAccount(YAMADA, "twitch", "tw-1");
-		await store.beginGrant(YAMADA, expiresAt);
-		await store.confirmGrant(YAMADA);
-		await store.beginGrant(YAMADA, extendedExpiresAt);
+		await store.beginGrant(YAMADA, { current: null, next: expiresAt });
+		await store.confirmGrant(YAMADA, expiresAt);
+		await store.beginGrant(YAMADA, {
+			current: expiresAt,
+			next: extendedExpiresAt,
+		});
 		expect((await store.list())[0]).toMatchObject({
 			grantExpiresAt: expiresAt,
 			pendingGrantExpiresAt: extendedExpiresAt,
 		});
 	});
 
+	it("前回の確定に失敗していても、次の延長を始めると Ghost にある期限が適用済みになる", async () => {
+		const extendedExpiresAt = new Date("2027-01-09T00:00:00.000Z");
+		await store.linkAccount(YAMADA, "twitch", "tw-1");
+		// Ghost には反映されたが、確定できなかった
+		await store.beginGrant(YAMADA, { current: null, next: expiresAt });
+		await store.beginGrant(YAMADA, {
+			current: expiresAt,
+			next: extendedExpiresAt,
+		});
+		expect((await store.list())[0]).toMatchObject({
+			grantExpiresAt: expiresAt,
+			pendingGrantExpiresAt: extendedExpiresAt,
+		});
+	});
+
+	it("別の処理が記録した期限は確定できない", async () => {
+		await store.linkAccount(YAMADA, "twitch", "tw-1");
+		await store.beginGrant(YAMADA, { current: null, next: expiresAt });
+		await expect(
+			store.confirmGrant(YAMADA, new Date("2027-01-09T00:00:00.000Z")),
+		).rejects.toThrow();
+	});
+
 	it("適用待ちの期限が無いのに確定しようとするとエラーになる", async () => {
 		await store.linkAccount(YAMADA, "twitch", "tw-1");
-		await expect(store.confirmGrant(YAMADA)).rejects.toThrow();
+		await expect(store.confirmGrant(YAMADA, expiresAt)).rejects.toThrow();
 	});
 
 	it("Twitch の連携を外しても記録は残る（次の同期で解除するため）", async () => {
 		await store.linkAccount(YAMADA, "twitch", "tw-1");
-		await store.beginGrant(YAMADA, expiresAt);
-		await store.confirmGrant(YAMADA);
-		await store.unlinkAccount(YAMADA, "twitch");
+		await store.beginGrant(YAMADA, { current: null, next: expiresAt });
+		await store.confirmGrant(YAMADA, expiresAt);
+		await store.unlinkAccount(YAMADA, "twitch", "tw-1");
 		expect(await store.list()).toEqual([
 			{
 				ghostMemberId: YAMADA,
@@ -143,7 +175,9 @@ describe("付与の記録", () => {
 	});
 
 	it("連携情報が無いメンバーの記録は保存できずエラーになる", async () => {
-		await expect(store.beginGrant(YAMADA, expiresAt)).rejects.toThrow();
+		await expect(
+			store.beginGrant(YAMADA, { current: null, next: expiresAt }),
+		).rejects.toThrow();
 	});
 });
 

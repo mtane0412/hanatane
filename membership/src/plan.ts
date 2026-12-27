@@ -66,6 +66,8 @@ export type GhostAction =
 	| {
 			kind: "grant" | "extend";
 			tiers: MemberTier[];
+			/** 今 Ghost に付いている期限（新しく付与する場合は null） */
+			currentExpiresAt: Date | null;
 			grantExpiresAt: Date;
 	  }
 	| {
@@ -136,8 +138,8 @@ function planGhost(
 			// 付与中に同じティアへ有料登録すると、Ghost は無償付与の期限をティアに残す。
 			// 放置すると期限切れの処理で支払い中のティアが外れるため、期限を消す
 			if (
-				hasGrantRecord &&
-				coffeeTier?.expiresAt &&
+				coffeeTier &&
+				isGrantedBySync(link, coffeeTier) &&
 				member.paidTierIds.includes(coffeeTierId)
 			) {
 				return {
@@ -159,7 +161,7 @@ function planGhost(
 			const remainingMs =
 				(coffeeTier.expiresAt?.getTime() ?? 0) - now.getTime();
 			return remainingMs < EXTEND_THRESHOLD_MS
-				? createGrant("extend", otherTiers, coffeeTierId, now)
+				? createGrant("extend", otherTiers, coffeeTier, now)
 				: { kind: "none" };
 		}
 
@@ -167,7 +169,12 @@ function planGhost(
 			const subscribed = isTwitchSubscriber(link, snapshot);
 			if (subscribed === null) return { kind: "none" };
 			return subscribed
-				? createGrant("grant", otherTiers, coffeeTierId, now)
+				? createGrant(
+						"grant",
+						otherTiers,
+						{ id: coffeeTierId, expiresAt: null },
+						now,
+					)
 				: releaseIfRecorded;
 		}
 
@@ -205,7 +212,7 @@ function isTwitchSubscriber(
 function createGrant(
 	kind: "grant" | "extend",
 	otherTiers: MemberTier[],
-	coffeeTierId: string,
+	coffeeTier: MemberTier,
 	now: Date,
 ): GhostAction {
 	const grantExpiresAt = new Date(now.getTime() + GRANT_DURATION_MS);
@@ -213,7 +220,8 @@ function createGrant(
 	grantExpiresAt.setUTCMilliseconds(0);
 	return {
 		kind,
-		tiers: [...otherTiers, { id: coffeeTierId, expiresAt: grantExpiresAt }],
+		tiers: [...otherTiers, { id: coffeeTier.id, expiresAt: grantExpiresAt }],
+		currentExpiresAt: coffeeTier.expiresAt,
 		grantExpiresAt,
 	};
 }
