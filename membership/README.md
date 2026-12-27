@@ -13,7 +13,7 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 |---|---|
 | 同期内容の判定（`src/plan.ts`）と連携情報の保存（`src/link-store.ts`） | 実装済み |
 | 連携ページの API（`src/app.ts`）と画面（`theme/page-connect.hbs`・`theme/assets/js/connect.js`） | 稼働中 |
-| 定期同期と、連携直後の同期（`src/sync.ts`） | 稼働中（`SYNC_MODE` は `log`） |
+| 定期同期と、連携直後の同期（`src/sync.ts`） | 稼働中（`SYNC_MODE` は `apply`） |
 
 ## アカウントの紐づけ
 
@@ -47,8 +47,8 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 
 | 値 | 動作 |
 |---|---|
-| `log`（既定） | 変更内容を Workers Logs に出すだけで、Ghost と Discord は変更しない |
-| `apply` | 変更を適用する |
+| `log` | 変更内容を Workers Logs に出すだけで、Ghost と Discord は変更しない |
+| `apply`（本番） | 変更を適用する |
 
 `log` でも、本人が連携ページで Discord の連携を外したときは、ロールを実際に外します。ログには Ghost の会員 ID だけを出し、メールアドレスや Twitch・Discord の ID は出しません。
 
