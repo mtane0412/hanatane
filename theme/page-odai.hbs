@@ -1,0 +1,34 @@
+{{!< default}}
+{{!-- 固定ページ「お題箱」(slug: odai)専用のテンプレート。page.hbs にコメント欄を足したもので、
+      有料メンバーがコメント欄にお題を書き込む。ほかの固定ページにはコメント欄を出さない。
+      有料メンバーだけに限るのは Ghost 側の設定(ページの公開範囲とコメントの対象)で、ここでは判定しない --}}
+
+{{#post}}
+
+<main class="gh-main">
+    <article class="gh-article {{post_class}}">
+
+        {{#match @page.show_title_and_feature_image}}
+            <header class="gh-article-header gh-canvas">
+                <h1 class="gh-article-title is-title">{{title}}</h1>
+                {{#if custom_excerpt}}
+                    <p class="gh-article-excerpt is-body">{{custom_excerpt}}</p>
+                {{/if}}
+                {{> "feature-image"}}
+            </header>
+        {{/match}}
+
+        <section class="gh-content gh-canvas is-body">
+            {{content}}
+        </section>
+
+    </article>
+
+    {{#if comments}}
+        <div class="gh-comments gh-canvas">
+            {{comments title=(t "Topics")}}
+        </div>
+    {{/if}}
+</main>
+
+{{/post}}
