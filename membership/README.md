@@ -13,7 +13,7 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 |---|---|
 | 同期内容の判定（`src/plan.ts`）と連携情報の保存（`src/link-store.ts`） | 実装済み |
 | 連携ページの API（`src/app.ts`）と画面（`theme/page-connect.hbs`・`theme/assets/js/connect.js`） | 実装済み（本番は未設定） |
-| 定期同期（各サービスの API 呼び出し）と本番設定 | 未実装 |
+| 定期同期と、連携直後の同期（`src/sync.ts`） | 実装済み（本番は未設定） |
 
 ## アカウントの紐づけ
 
@@ -33,19 +33,55 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 - Discord に接続済みの Twitch アカウントが1つだけなら、一緒に連携します。本人がすでに Twitch を連携していれば、置き換えません
 - Discord の連携を外すときは、先に Bot でロールを外します。失敗したら連携を残します
 
-### 本番の設定
+## 同期
+
+1時間ごと（毎時17分）に全員を同期し、連携・解除の直後にはその1人だけを同期します。
+
+1. 連携済みの会員の状態を Ghost から、サブスクの一覧を Twitch から、参加者の一覧を Discord から取得する
+2. 変更が要る人を「判定の規則」で選ぶ
+3. 1人ずつ、連携情報と Ghost の状態を取得し直して判定し、変更を適用する
+
+一部のサービスから取得できないときは、そのサービスに関わる変更だけを見送ります。1人の更新に失敗しても、残りの人は同期します。どちらの場合も最後に定期実行を失敗として終わらせるので、Cloudflare のダッシュボードで気づけます。
+
+`wrangler.jsonc` の `SYNC_MODE` で動作を切り替えます。
+
+| 値 | 動作 |
+|---|---|
+| `log`（既定） | 変更内容を Workers Logs に出すだけで、Ghost と Discord は変更しない |
+| `apply` | 変更を適用する |
+
+`log` でも、本人が連携ページで Discord の連携を外したときは、ロールを実際に外します。ログには Ghost の会員 ID だけを出し、メールアドレスや Twitch・Discord の ID は出しません。
+
+### 同時に実行しないための仕組み
+
+連携・解除・同期の処理は、会員ごとに1つずつ実行します。順番待ちは Durable Object の `ExclusiveLock`（`src/worker.ts`）が持ちます。Ghost の状態は更新の直前に取得し直しますが、取得から更新までのわずかな間に管理者がティアを変えると、その変更を上書きすることがあります。
+
+### 配信者の認可
+
+サブスクの一覧を取得するには、配信者本人の許可が必要です。配信者のアカウントで `https://hanatane.net/connect/api/broadcaster/start` を開き、認可します。更新用のトークンを D1 に保存するので、認可は最初の1回だけです。
+
+パスワードの変更やアプリの連携解除でトークンが無効になると、同期が失敗し続けます。そのときは同じ URL で認可し直してください。直さないまま7日経つと、付与した Coffee Supporter は期限で失効します。
+
+## 本番の設定
 
 次のアプリを登録し、値を `wrangler secret put <名前>` で登録します。
 
 | 登録先 | 設定 | 登録する secret |
 |---|---|---|
-| [Twitch の開発者コンソール](https://dev.twitch.tv/console/apps) | リダイレクト URL: `https://hanatane.net/connect/api/twitch/callback` | `TWITCH_CLIENT_ID`、`TWITCH_CLIENT_SECRET` |
+| [Twitch の開発者コンソール](https://dev.twitch.tv/console/apps) | リダイレクト URL: `https://hanatane.net/connect/api/twitch/callback` と `https://hanatane.net/connect/api/broadcaster/callback`。クライアントの種類は「機密」 | `TWITCH_CLIENT_ID`、`TWITCH_CLIENT_SECRET`、`TWITCH_BROADCASTER_ID`（配信者のユーザー ID） |
 | [Discord の開発者ポータル](https://discord.com/developers/applications) | リダイレクト URL: `https://hanatane.net/connect/api/discord/callback` | `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET` |
-| 同じ Discord アプリの Bot | サーバーに追加し、権限は「ロールの管理」だけにする。Bot のロールを `Ghost Subscriber` より上に置く | `DISCORD_BOT_TOKEN`、`DISCORD_GUILD_ID`、`DISCORD_SUBSCRIBER_ROLE_ID` |
+| 同じ Discord アプリの Bot | サーバーに追加し、権限は「ロールの管理」だけにする。Bot のロールを `Ghost Subscriber` より上に置く。参加者の一覧を取得するため、Bot の設定で「Server Members Intent」を有効にする | `DISCORD_BOT_TOKEN`、`DISCORD_GUILD_ID`、`DISCORD_SUBSCRIBER_ROLE_ID` |
 | Ghost の Custom integration | なし | `GHOST_ADMIN_API_KEY`（Admin API key） |
 | なし | `openssl rand -hex 32` で作る | `STATE_SECRET` |
 
 データベースは `wrangler d1 create hanatane-membership` で作り、`wrangler.jsonc` に `database_id` を追記してから、`wrangler d1 migrations apply DB --remote` でテーブルを作ります。
+
+次の順で始めます。
+
+1. `SYNC_MODE` が `log` のまま `wrangler deploy` する
+2. 配信者の認可を行う
+3. Ghost に slug が `connect` の固定ページを公開し、自分のアカウントで連携を試す
+4. ログの変更内容を確認してから、`SYNC_MODE` を `apply` に変えてデプロイし直す
 
 ## 判定の規則
 
@@ -68,19 +104,14 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 
 対象は、Discord を連携していてサーバーに参加している人だけです。Ghost の変更を適用した後の状態が無料以外ならロールを付け、無料なら外します。**手動でロールを付けた人も、連携した後はこの規則に従います。**
 
-## 判定結果を適用する側の要件（未実装）
-
-判定から適用までの間に状態が変わると、古い判定で正しい変更を上書きすることがあります。定期同期は、次を守って実装します。
-
-- 同じメンバーに対する連携・解除・同期の処理を、同時に実行しない。定期同期と連携解除が重なると、解除した Discord アカウントにロールを付け直すおそれがあるため
-- Ghost を更新する直前に、そのメンバーの状態を取得し直して判定する。ティアの更新は全体の置き換えなので、古い状態で更新すると、その間に管理者が付けたティアを消すおそれがあるため（取得し直しても、更新までのわずかな間の変更は防げない）
-
 ## Ghost の仕様で注意すること
 
 Ghost 6.63.0 で確認した内容です。
 
 - ティアの更新は `PUT /ghost/api/admin/members/{id}/` の `tiers` で行い、渡した内容で全ティアが置き換わる
 - Stripe が未設定の Ghost では、ティアを付けても `status` が `free` のまま変わらない。`local/` の環境は Stripe が未設定なので、付与の動作を再現できない
+- 会員の一覧は、`include=tiers` を指定しないとティアを返さない（1人分の取得では返る）
+- ティアの期限 `expiry_at` は、データベースの種類によって文字列か数値（ミリ秒）で返る（SQLite では数値）
 - 期限切れの付与は1日1回の処理で外れ、対象は前日（UTC）までに期限を迎えたもの（ソースで確認）
 
 ## 開発
@@ -91,4 +122,4 @@ pnpm --filter ./membership type-check
 pnpm --filter ./membership lint
 ```
 
-`link-store.test.ts` と `app.test.ts` は、`wrangler` が起動するローカルの D1 に `migrations/` を適用して検証します。データは保存されません。
+`link-store.test.ts`・`app.test.ts`・`sync.test.ts` は、`wrangler` が起動するローカルの D1 に `migrations/` を適用して検証します。データは保存されません。

@@ -15,6 +15,7 @@ import {
 	vi,
 } from "vitest";
 import { type AppConfig, createApp } from "./app";
+import { createQueue } from "./exclusive";
 import { createLinkStore, type LinkStore } from "./link-store";
 import { createTestDatabase, type TestDatabase } from "./test-database";
 
@@ -26,6 +27,9 @@ const config: AppConfig = {
 	GHOST_URL: SITE,
 	GHOST_ADMIN_API_KEY: `key-id:${"ab".repeat(32)}`,
 	STATE_SECRET: "state-secret-for-test-0123456789abcdef",
+	SYNC_MODE: "apply",
+	GHOST_COFFEE_TIER_ID: "tier-coffee",
+	TWITCH_BROADCASTER_ID: "broadcaster-1",
 	TWITCH_CLIENT_ID: "twitch-client",
 	TWITCH_CLIENT_SECRET: "twitch-secret",
 	DISCORD_CLIENT_ID: "discord-client",
@@ -45,6 +49,8 @@ let requests: { method: string; url: string; body: string; headers: Headers }[];
 /** 外部サービスの応答。キーは「メソッド URL（クエリを除く）」 */
 let responses: Record<string, () => Response>;
 let app: ReturnType<typeof createApp>;
+/** 応答を返した後に続ける処理（連携直後の同期） */
+let background: Promise<unknown>[];
 
 beforeAll(async () => {
 	database = await createTestDatabase();
@@ -59,6 +65,7 @@ beforeEach(async () => {
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	await database.clear();
 	requests = [];
+	background = [];
 	responses = {
 		[`GET ${SITE}/members/.well-known/jwks.json`]: () => Response.json(jwks),
 		[`GET ${SITE}/ghost/api/admin/members/`]: () =>
@@ -74,9 +81,15 @@ beforeEach(async () => {
 		"GET https://discord.com/api/v10/users/@me/connections": () =>
 			Response.json([]),
 	};
+	const run = createQueue();
 	app = createApp({
 		config,
 		db: database.db,
+		// 連携直後の同期は会員の処理の中で Twitch の処理を待つため、会員の分だけを順番待ちにする
+		runExclusive: (key, task) => (key === YAMADA.id ? run(task) : task()),
+		waitUntil: (promise) => {
+			background.push(promise);
+		},
 		fetch: async (input, init) => {
 			const request = new Request(input, init);
 			const url = new URL(request.url);
@@ -444,4 +457,97 @@ describe("連携の解除", () => {
 it("知らないパスやメソッドは 404 を返す", async () => {
 	expect((await callApi("GET", "/youtube/start")).status).toBe(404);
 	expect((await callApi("GET", "/twitch/start")).status).toBe(404);
+});
+
+describe("連携した直後の同期", () => {
+	const memberUrl = `${SITE}/ghost/api/admin/members/${YAMADA.id}/`;
+	const discordMemberUrl =
+		"https://discord.com/api/v10/guilds/guild-1/members/dc-1";
+
+	it("Discord を連携した有料会員に、すぐロールを付ける", async () => {
+		responses[`GET ${encodeURI(memberUrl)}`] = () =>
+			Response.json({
+				members: [{ ...YAMADA, status: "paid", tiers: [], subscriptions: [] }],
+			});
+		responses[`GET ${discordMemberUrl}`] = () =>
+			Response.json({ user: { id: "dc-1" }, roles: [] });
+		responses[`PUT ${discordMemberUrl}/roles/role-1`] = () =>
+			new Response(null, { status: 204 });
+
+		await connect("discord");
+		await Promise.all(background);
+		expect(requests.at(-1)).toMatchObject({
+			method: "PUT",
+			url: `${discordMemberUrl}/roles/role-1`,
+		});
+	});
+
+	it("同期に失敗しても、連携は成功として扱う", async () => {
+		expect(locationOf(await connect("twitch"))).toBe(
+			`${SITE}/connect/?provider=twitch&result=linked`,
+		);
+		await expect(Promise.all(background)).resolves.toBeDefined();
+		expect(console.error).toHaveBeenCalled();
+	});
+});
+
+describe("配信者の認可", () => {
+	const authorize = async () => {
+		const started = await app(
+			new Request(`${SITE}/connect/api/broadcaster/start`),
+		);
+		const url = new URL(locationOf(started) ?? "");
+		const cookie = started.headers.get("Set-Cookie")?.split(";")[0] ?? "";
+		return { url, cookie };
+	};
+	const finish = (state: string, cookie: string) =>
+		app(
+			new Request(
+				`${SITE}/connect/api/broadcaster/callback?${new URLSearchParams({ code: "認可コード", state })}`,
+				{ headers: { Cookie: cookie } },
+			),
+		);
+	const savedTokens = async () =>
+		(await database.db.prepare("SELECT * FROM twitch_authorization").all())
+			.results;
+
+	beforeEach(() => {
+		responses["POST https://id.twitch.tv/oauth2/token"] = () =>
+			Response.json({ access_token: "a", refresh_token: "refresh-1" });
+	});
+
+	it("配信者のアカウントなら、更新用のトークンを保存する", async () => {
+		responses["GET https://api.twitch.tv/helix/users"] = () =>
+			Response.json({ data: [{ id: "broadcaster-1" }] });
+		const { url, cookie } = await authorize();
+		expect(url.searchParams.get("scope")).toBe("channel:read:subscriptions");
+		expect(url.searchParams.get("redirect_uri")).toBe(
+			`${SITE}/connect/api/broadcaster/callback`,
+		);
+		const response = await finish(url.searchParams.get("state") ?? "", cookie);
+		expect(response.status).toBe(200);
+		expect(await savedTokens()).toEqual([
+			{ broadcaster_id: "broadcaster-1", refresh_token: "refresh-1" },
+		]);
+	});
+
+	it("配信者以外のアカウントなら、保存しない", async () => {
+		const { url, cookie } = await authorize();
+		const response = await finish(url.searchParams.get("state") ?? "", cookie);
+		expect(response.status).toBe(403);
+		expect(await savedTokens()).toEqual([]);
+	});
+
+	it("自分で始めていない認可は、保存しない", async () => {
+		const { url } = await authorize();
+		const response = await finish(url.searchParams.get("state") ?? "", "");
+		expect(response.status).toBe(400);
+		expect(await savedTokens()).toEqual([]);
+	});
+
+	it("会員の連携で受け取った Cookie では、配信者の認可を完了できない", async () => {
+		const { authorizeUrl, cookie } = await startConnect("twitch");
+		const state = authorizeUrl.searchParams.get("state") ?? "";
+		expect((await finish(state, cookie)).status).toBe(400);
+	});
 });

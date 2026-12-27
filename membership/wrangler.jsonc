@@ -11,8 +11,23 @@
 	"preview_urls": false,
 	// 上のほかに必要な設定は secret として登録する（README.md 参照）
 	"vars": {
-		"GHOST_URL": "https://hanatane.net"
+		"GHOST_URL": "https://hanatane.net",
+		"GHOST_COFFEE_TIER_ID": "67d974ce0fd89c00011f1836",
+		// log: 変更内容をログに出すだけ。apply: Ghost と Discord を実際に変更する
+		"SYNC_MODE": "log"
 	},
+	// 定期同期（毎時17分）
+	"triggers": { "crons": ["17 * * * *"] },
+	"observability": {
+		"enabled": true,
+		// 呼び出しごとのログには、認可コードを含む URL が残るため記録しない
+		"logs": { "enabled": true, "invocation_logs": false }
+	},
+	// 同じ会員への処理を1つずつ実行するための順番待ち
+	"durable_objects": {
+		"bindings": [{ "name": "EXCLUSIVE_LOCK", "class_name": "ExclusiveLock" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExclusiveLock"] }],
 	// 連携情報の保存先。database_id は、本番のデータベースを作るときに追記する
 	"d1_databases": [
 		{

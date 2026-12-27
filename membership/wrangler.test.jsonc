@@ -1,0 +1,9 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// テスト用のデータベースだけを起動する設定（src/test-database.ts が使う）
+	"name": "hanatane-membership-test",
+	"compatibility_date": "2026-09-01",
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "hanatane-membership-test" }
+	]
+}

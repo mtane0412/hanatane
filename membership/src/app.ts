@@ -7,20 +7,28 @@
  * | POST /connect/api/{provider}/start | 認可画面の URL を返し、連携を始めた会員を Cookie に保存する |
  * | GET /connect/api/{provider}/callback | 認可画面からの戻り先。連携して連携ページへ戻す |
  * | DELETE /connect/api/{provider} | 連携の解除 |
+ * | GET /connect/api/broadcaster/start | 配信者の Twitch 認可を始める |
+ * | GET /connect/api/broadcaster/callback | 配信者の認可を保存する |
  *
  * 本人確認: callback 以外は、Ghost の本人確認トークンを Authorization ヘッダーで受け取る。
  * 他サイトからはこのヘッダーを付けられないため、CSRF の対策を兼ねる。
  * callback は認可画面からの遷移でヘッダーを付けられないため、start で保存した署名付き Cookie を使う。
  * Cookie と URL の state が一致するときだけ連携し、他人が作った URL で別人のアカウントが
  * 連携されるのを防ぐ。
+ * 配信者の認可は誰でも始められるが、認可したアカウントが配信者本人でなければ保存しない。
+ *
+ * 連携と解除は会員ごとに1つずつ処理し、終わったらその会員をすぐに同期する。
  */
 import type { D1Database } from "@cloudflare/workers-types";
 import { jwtVerify, SignJWT } from "jose";
-import { type DiscordRoleConfig, removeSubscriberRole } from "./discord-role";
-import { createGhostClient, type GhostConfig } from "./ghost";
+import { createDiscordClient } from "./discord";
+import type { RunExclusive } from "./exclusive";
+import { createGhostClient } from "./ghost";
 import type { Fetch } from "./http";
 import { createLinkStore, type LinkResult, type Provider } from "./link-store";
 import { createOAuthClients, type OAuthConfig } from "./oauth";
+import { createSync, type SyncConfig } from "./sync";
+import { createTwitchBroadcaster } from "./twitch-broadcaster";
 
 const API_PATH = "/connect/api";
 
@@ -33,7 +41,7 @@ const STATE_PATTERN = /^[0-9a-f-]{36}$/;
 /** 認可画面で操作を終えるまでの制限時間（秒） */
 const CONNECT_TIMEOUT_SECONDS = 600;
 
-export interface AppConfig extends GhostConfig, OAuthConfig, DiscordRoleConfig {
+export interface AppConfig extends OAuthConfig, SyncConfig {
 	/** Cookie の署名に使う、十分に長いランダムな文字列 */
 	STATE_SECRET: string;
 }
@@ -42,7 +50,13 @@ interface AppDependencies {
 	config: AppConfig;
 	db: D1Database;
 	fetch: Fetch;
+	runExclusive: RunExclusive;
+	/** 応答を返した後も処理を続ける */
+	waitUntil(promise: Promise<unknown>): void;
 }
+
+/** 配信者の認可で、Cookie の用途（audience）と会員 ID の代わりに使う値 */
+const BROADCASTER = "broadcaster";
 
 /** 連携ページに伝える結果。theme/page-connect.hbs の data-connect-result と一致させる */
 type ConnectResult = LinkResult | "cancelled" | "failed";
@@ -51,9 +65,20 @@ export function createApp({
 	config,
 	db,
 	fetch,
+	runExclusive,
+	waitUntil,
 }: AppDependencies): (request: Request) => Promise<Response> {
 	const store = createLinkStore(db);
 	const ghost = createGhostClient(config, fetch);
+	const discord = createDiscordClient(config, fetch);
+	const sync = createSync({ config, db, fetch, runExclusive });
+	const broadcaster = createTwitchBroadcaster({
+		config,
+		db,
+		fetch,
+		runExclusive,
+	});
+	const broadcasterRedirectUri = `${config.GHOST_URL}${API_PATH}/${BROADCASTER}/callback`;
 	const oauth = createOAuthClients(
 		config,
 		fetch,
@@ -61,20 +86,61 @@ export function createApp({
 	);
 	const stateKey = new TextEncoder().encode(config.STATE_SECRET);
 
-	const start = async (memberId: string, provider: Provider) => {
+	/** 連携や解除の結果を、次の定期同期を待たずに反映する。失敗しても定期同期でやり直される */
+	const syncInBackground = (memberId: string) => {
+		waitUntil(
+			sync.syncMember(memberId).catch((error: unknown) => {
+				console.error("連携直後の同期に失敗しました", error);
+			}),
+		);
+	};
+
+	/** 認可を始めた人を記録する Cookie を作る。用途が違う認可には使えない */
+	const createSession = async (
+		subject: string,
+		audience: Provider | typeof BROADCASTER,
+	) => {
 		const state = crypto.randomUUID();
 		const session = await new SignJWT({ state })
 			.setProtectedHeader({ alg: "HS256" })
-			.setSubject(memberId)
-			.setAudience(provider)
+			.setSubject(subject)
+			.setAudience(audience)
 			.setExpirationTime(`${CONNECT_TIMEOUT_SECONDS}s`)
 			.sign(stateKey);
+		return {
+			state,
+			cookie: createCookie(state, session, CONNECT_TIMEOUT_SECONDS),
+		};
+	};
+
+	/** 認可画面から戻った人が、認可を始めた本人であることを確かめる */
+	const verifySession = async (
+		request: Request,
+		audience: Provider | typeof BROADCASTER,
+	) => {
+		const { searchParams } = new URL(request.url);
+		const state = searchParams.get("state") ?? "";
+		const { payload } = await jwtVerify(readCookie(request, state), stateKey, {
+			algorithms: ["HS256"],
+			audience,
+		});
+		if (!payload.sub || payload.state !== state) {
+			throw new Error("連携を始めたときの state と一致しません");
+		}
+		const code = searchParams.get("code");
+		const cancelled = searchParams.get("error") === "access_denied";
+		if (!code && !cancelled) throw new Error("認可コードがありません");
+		return { subject: payload.sub, code: cancelled ? null : code };
+	};
+
+	const start = async (memberId: string, provider: Provider) => {
+		const { state, cookie } = await createSession(memberId, provider);
 		return Response.json(
 			{ authorizeUrl: oauth[provider].createAuthorizeUrl(state) },
 			{
 				headers: {
 					"Cache-Control": "no-store",
-					"Set-Cookie": createCookie(state, session, CONNECT_TIMEOUT_SECONDS),
+					"Set-Cookie": cookie,
 				},
 			},
 		);
@@ -84,34 +150,59 @@ export function createApp({
 		request: Request,
 		provider: Provider,
 	): Promise<ConnectResult> => {
-		const { searchParams } = new URL(request.url);
-		const state = searchParams.get("state") ?? "";
-		const { payload } = await jwtVerify(readCookie(request, state), stateKey, {
-			algorithms: ["HS256"],
-			audience: provider,
-		});
-		if (!payload.sub || payload.state !== state) {
-			throw new Error("連携を始めたときの state と一致しません");
-		}
-		if (searchParams.get("error") === "access_denied") return "cancelled";
-		const code = searchParams.get("code");
-		if (!code) throw new Error("認可コードがありません");
+		const { subject: memberId, code } = await verifySession(request, provider);
+		if (!code) return "cancelled";
 
 		const accounts = await oauth[provider].fetchAccounts(code);
-		const result = await store.linkAccount(
-			payload.sub,
-			provider,
-			accounts.accountId,
-		);
-		if (result === "linked" && accounts.connectedTwitchId) {
-			// 本人が選んだ Twitch アカウントがあれば、そちらを優先する（linkAccount は置き換えない）
-			await store.linkAccount(
-				payload.sub,
-				"twitch",
-				accounts.connectedTwitchId,
+		const result = await runExclusive(memberId, async () => {
+			const linked = await store.linkAccount(
+				memberId,
+				provider,
+				accounts.accountId,
+			);
+			if (linked === "linked" && accounts.connectedTwitchId) {
+				// 本人が選んだ Twitch アカウントがあれば、そちらを優先する（linkAccount は置き換えない）
+				await store.linkAccount(memberId, "twitch", accounts.connectedTwitchId);
+			}
+			return linked;
+		});
+		if (result === "linked") syncInBackground(memberId);
+		return result;
+	};
+
+	const startBroadcaster = async () => {
+		const { state, cookie } = await createSession(BROADCASTER, BROADCASTER);
+		return new Response(null, {
+			status: 302,
+			headers: {
+				Location: broadcaster.createAuthorizeUrl(state, broadcasterRedirectUri),
+				"Cache-Control": "no-store",
+				"Set-Cookie": cookie,
+			},
+		});
+	};
+
+	const finishBroadcaster = async (request: Request) => {
+		const session = await verifySession(request, BROADCASTER).catch(() => null);
+		if (!session?.code) {
+			return respondText(
+				400,
+				"認可を確認できませんでした。最初からやり直してください。",
 			);
 		}
-		return result;
+		const saved = await broadcaster.saveAuthorization(
+			session.code,
+			broadcasterRedirectUri,
+		);
+		return saved
+			? respondText(
+					200,
+					"配信者の認可を保存しました。このページは閉じて構いません。",
+				)
+			: respondText(
+					403,
+					"配信者のアカウントではないため、保存しませんでした。",
+				);
 	};
 
 	const callback = async (request: Request, provider: Provider) => {
@@ -134,22 +225,26 @@ export function createApp({
 	};
 
 	const disconnect = async (memberId: string, provider: Provider) => {
-		const link = await store.find(memberId);
-		const accountId =
-			provider === "twitch" ? link?.twitchUserId : link?.discordUserId;
-		if (accountId) {
+		await runExclusive(memberId, async () => {
+			const link = await store.find(memberId);
+			const accountId =
+				provider === "twitch" ? link?.twitchUserId : link?.discordUserId;
+			if (!accountId) return;
 			// 先に連携を外すと、ロールを外す相手が分からなくなる
-			if (provider === "discord") {
-				await removeSubscriberRole(config, fetch, accountId);
-			}
+			if (provider === "discord") await discord.removeRole(accountId);
 			await store.unlinkAccount(memberId, provider, accountId);
-		}
+		});
+		syncInBackground(memberId);
 		return new Response(null, { status: 204 });
 	};
 
 	const handle = async (request: Request): Promise<Response> => {
 		const { pathname } = new URL(request.url);
 		const route = `${request.method} ${pathname.slice(API_PATH.length)}`;
+		if (route === `GET /${BROADCASTER}/start`) return startBroadcaster();
+		if (route === `GET /${BROADCASTER}/callback`) {
+			return finishBroadcaster(request);
+		}
 		const [, method, provider, action] =
 			route.match(/^(\w+) \/(twitch|discord)(?:\/(\w+))?$/) ?? [];
 
@@ -203,6 +298,16 @@ function respondError(status: number, message: string): Response {
 		{ error: message },
 		{ status, headers: { "Cache-Control": "no-store" } },
 	);
+}
+
+function respondText(status: number, message: string): Response {
+	return new Response(message, {
+		status,
+		headers: {
+			"Content-Type": "text/plain; charset=utf-8",
+			"Cache-Control": "no-store",
+		},
+	});
 }
 
 /** 認可画面からの遷移（他サイトからの GET）でも送られるよう、SameSite は Lax にする */
