@@ -1,0 +1,20 @@
+{
+	"name": "@hanatane/membership",
+	"private": true,
+	"type": "module",
+	"description": "Twitch サブスク・Ghost・Discord の会員状態を同期する（同期内容の判定と、連携情報の保存）",
+	"scripts": {
+		"test": "vitest run",
+		"lint": "biome check",
+		"format": "biome format --write",
+		"type-check": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.2.4",
+		"@cloudflare/workers-types": "^5.20261223.1",
+		"@types/node": "^24.0.0",
+		"typescript": "^5.7.2",
+		"vitest": "^3.0.5",
+		"wrangler": "^4.40.3"
+	}
+}

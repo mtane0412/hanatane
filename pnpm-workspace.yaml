@@ -2,6 +2,7 @@ packages:
   - theme
   - ogp
   - posts
+  - membership
   - packages/*
 
 allowBuilds:
