@@ -3,7 +3,7 @@
  *
  * Cloudflare Workers では wasm を実行時バイト列からコンパイルできないため、
  * `WebAssembly.Module` として事前にインポートしたものを受け取ります。
- * フォントとロゴ・アイコンは Workers では静的アセット、テストではディスクから読み込みます。
+ * フォントとロゴは Workers では静的アセット、テストではディスクから読み込みます。
  */
 
 export interface OgpRenderResources {
@@ -15,6 +15,4 @@ export interface OgpRenderResources {
 	resvgWasm: WebAssembly.Module;
 	/** サイトのロゴ PNG のバイト列 */
 	logo: ArrayBuffer;
-	/** 著者アイコン PNG のバイト列 */
-	authorIcon: ArrayBuffer;
 }

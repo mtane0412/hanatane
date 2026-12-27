@@ -25,32 +25,23 @@ export const FONT_FAMILY = "M PLUS 2";
 /** 画像の端から内容までの余白（px）。title.ts の TITLE_MAX_WIDTH はこの値から決めている */
 const PADDING = 72;
 
-/** ロゴの表示サイズ（px）。元の画像 1508x313 と同じ縦横比 */
-const LOGO_HEIGHT = 56;
-const LOGO_WIDTH = Math.round((LOGO_HEIGHT * 1508) / 313);
-
-/** 著者アイコンの直径（px） */
-const ICON_SIZE = 80;
+/** ロゴの表示サイズ（px）。元の画像 1562x200（public/logo.svg から書き出したもの）と同じ縦横比 */
+const LOGO_HEIGHT = 40;
+const LOGO_WIDTH = Math.round((LOGO_HEIGHT * 1562) / 200);
 
 /** 行頭にあると左端が空いて見える括弧（全角の左半分が余白のもの） */
 const LEADING_BRACKET = /^[「『（【〈《［｛〔]/;
-
-/** 画像に描くロゴと著者アイコン（URL または data URL） */
-export interface OgpImages {
-	logo: string;
-	authorIcon: string;
-}
 
 /**
  * OGP 画像の React 要素ツリーを構築する
  *
  * @param params - 表示するテキスト
- * @param images - ロゴと著者アイコン
+ * @param logo - ロゴの画像（URL または data URL）
  * @param height - 画像の高さ（px）。画像作成ツールの 16:9 で使う
  */
 export function buildOgpElement(
 	params: OgpRenderParams,
-	images: OgpImages,
+	logo: string,
 	height = OGP_HEIGHT,
 ): ReactElement {
 	const { fontSize, lines } = layoutTitle(params.title);
@@ -69,34 +60,13 @@ export function buildOgpElement(
 				fontFamily: `"${FONT_FAMILY}"`,
 			}}
 		>
-			<div
-				style={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: 48,
-				}}
-			>
-				<img
-					src={images.logo}
-					alt=""
-					width={LOGO_WIDTH}
-					height={LOGO_HEIGHT}
-					style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }}
-				/>
-				<img
-					src={images.authorIcon}
-					alt=""
-					width={ICON_SIZE}
-					height={ICON_SIZE}
-					style={{
-						width: ICON_SIZE,
-						height: ICON_SIZE,
-						borderRadius: 9999,
-						objectFit: "cover",
-					}}
-				/>
-			</div>
+			<img
+				src={logo}
+				alt=""
+				width={LOGO_WIDTH}
+				height={LOGO_HEIGHT}
+				style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT, marginBottom: 64 }}
+			/>
 
 			<div
 				style={{

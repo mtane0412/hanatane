@@ -82,14 +82,7 @@ export default function OgpPreview({ config }: OgpPreviewProps) {
 
 	// 表示用と画像化用の 2 か所に同じ内容を描く
 	const renderOgpContent = () =>
-		buildOgpElement(
-			{ title },
-			{
-				logo: "/logo.png",
-				authorIcon: config.authorIconUrl || "/default_icon512.png",
-			},
-			height,
-		);
+		buildOgpElement({ title }, "/logo.png", height);
 
 	return (
 		<div className="space-y-4">

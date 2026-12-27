@@ -90,7 +90,7 @@ Tailwind CSS v4を使用しています。Viteプラグイン（`@tailwindcss/vi
 - ルート: `src/routes/og.tsx`（`createFileRoute` の `server.handlers.GET`）
 - パラメータ解析: `src/og/params.ts`（`title` 必須、不正値は 400。以前のデザインの `site`・`author`・`gradient` は無視する）
 - レンダリング: `src/og/render.tsx`（Satori で JSX → SVG、resvg で SVG → PNG）、レイアウトは `src/og/layout.tsx`（画像作成ツールのプレビューも同じ部品を描画する）
-- デザイン: 白地に黒、左上にロゴ、右上に著者アイコン、その下に大きな題。`theme/DESIGN.md` の決めごとに合わせ、色分けはしない。下端は X が題を重ねるため空ける
+- デザイン: 白地に黒、左上にロゴ、その下に大きな題。`theme/DESIGN.md` の決めごとに合わせ、色分けはしない。下端は X が題を重ねるため空ける
 - 題の組版: `src/og/title.ts`（題の長さから文字の大きさを選び、BudouX の文節で改行して行の長さを揃える）
 - フォント: `public/fonts/MPLUS2-Bold.ttf`（M PLUS 2、SIL OFL 1.1、Google Fonts 配布の静的フォント。Satori は woff2 を読めないため TTF を使用）。Workers では `ASSETS` バインディング経由で取得し、モジュール単位でキャッシュする
 - wasm: Cloudflare Workers では実行時バイト列から wasm をコンパイルできないため、`satori/yoga.wasm` と `@resvg/resvg-wasm/index_bg.wasm` を素インポートして `WebAssembly.Module` として渡す（型宣言は `src/wasm.d.ts`）
