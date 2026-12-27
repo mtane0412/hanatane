@@ -1,22 +1,17 @@
 /**
  * Ghost の会員を特定し、ティアの取得と更新を行う
  *
- * 連携ページは、Ghost の `/members/api/session` が返す本人確認トークンを送ってくる。
- * 署名を Ghost の公開鍵で検証し、トークンのメールアドレスから Admin API で会員の ID を引く。
+ * ログイン中の会員は、受け取ったログインの Cookie をそのまま Ghost に渡して尋ねる。
+ * Ghost の本人確認トークン（/members/api/session）を検証する方法は使わない。古くからある Ghost は
+ * 署名の鍵が 1024 ビットで、jose が安全でない長さとして検証を拒否するためである。
  */
-import {
-	createRemoteJWKSet,
-	customFetch,
-	errors,
-	jwtVerify,
-	SignJWT,
-} from "jose";
+import { SignJWT } from "jose";
 import { z } from "zod";
 import { createResponseError, type Fetch, fetchJson } from "./http";
 import type { GhostMember, MemberTier } from "./plan";
 
-/** 本人としての操作に使えるトークンの scope。読み取り専用の entitlement トークンと区別する */
-const IDENTITY_SCOPE = "members:identity";
+/** Ghost のログインの Cookie と、その署名 */
+const LOGIN_COOKIE_NAMES = ["ghost-members-ssr", "ghost-members-ssr.sig"];
 
 const ADMIN_TOKEN_LIFETIME = "5m";
 
@@ -31,8 +26,10 @@ const ACTIVE_SUBSCRIPTION_STATUSES = [
 	"past_due",
 ];
 
+const loggedInMemberSchema = z.object({ uuid: z.uuid() });
+
 const identitiesSchema = z.object({
-	members: z.array(z.object({ id: z.string(), email: z.string() })),
+	members: z.array(z.object({ id: z.string(), uuid: z.string() })),
 });
 
 const memberSchema = z.object({
@@ -70,8 +67,8 @@ export interface GhostConfig {
 }
 
 export interface GhostClient {
-	/** トークンの持ち主の会員 ID を返す。トークンが無効か、会員がいなければ null */
-	identifyMember(token: string): Promise<string | null>;
+	/** ログイン中の会員の ID を返す。未ログインなら null */
+	identifyMember(cookieHeader: string): Promise<string | null>;
 	/** 指定した会員を ID で引ける形で返す。Ghost に存在しない会員は含まれない */
 	listMembers(ids: string[]): Promise<Map<string, GhostMember>>;
 	/** 1人分の状態を返す。Ghost に存在しなければ null */
@@ -88,40 +85,37 @@ export function createGhostClient(
 	const createHeaders = async () => ({
 		Authorization: `Ghost ${await createAdminToken(config.GHOST_ADMIN_API_KEY)}`,
 	});
-	const membersApiUrl = `${config.GHOST_URL}/members/api`;
-	const publicKeys = createRemoteJWKSet(
-		new URL(`${config.GHOST_URL}/members/.well-known/jwks.json`),
-		{ [customFetch]: fetch },
-	);
+	/** ログイン中の会員の uuid。未ログインなら null */
+	const findLoggedInUuid = async (cookieHeader: string) => {
+		const loginCookies = cookieHeader
+			.split("; ")
+			.filter((pair) => LOGIN_COOKIE_NAMES.includes(pair.split("=")[0] ?? ""));
+		if (loginCookies.length === 0) return null;
 
-	const verifyEmail = async (token: string): Promise<string | null> => {
-		try {
-			const { payload } = await jwtVerify(token, publicKeys, {
-				algorithms: ["RS512"],
-				issuer: membersApiUrl,
-				audience: membersApiUrl,
-				requiredClaims: ["exp", "sub"],
-			});
-			return payload.scope === IDENTITY_SCOPE ? (payload.sub ?? null) : null;
-		} catch (error) {
-			// 公開鍵を取得できないなど、トークンに原因が無いエラーは未ログインとして扱わない
-			if (isInvalidTokenError(error)) return null;
-			throw error;
-		}
+		const url = `${config.GHOST_URL}/members/api/member/`;
+		const response = await fetch(url, {
+			headers: { Cookie: loginCookies.join("; ") },
+			// キャッシュされた別の会員の応答を受け取らないようにする
+			cache: "no-store",
+		});
+		// 未ログインなら本文の無い 204 が返る
+		if (response.status === 204) return null;
+		if (!response.ok) throw await createResponseError(url, response);
+		return loggedInMemberSchema.parse(await response.json()).uuid;
 	};
 
 	return {
-		async identifyMember(token) {
-			const email = await verifyEmail(token);
-			if (!email) return null;
+		async identifyMember(cookieHeader) {
+			const uuid = await findLoggedInUuid(cookieHeader);
+			if (!uuid) return null;
 
 			const url = new URL(adminMembersUrl);
-			url.searchParams.set("filter", `email:'${escapeFilterValue(email)}'`);
+			url.searchParams.set("filter", `uuid:'${uuid}'`);
 			const { members } = await fetchJson(fetch, url.href, identitiesSchema, {
 				headers: await createHeaders(),
 			});
-			// 絞り込みが効かなかった場合に別人を返さないよう、メールアドレスを確かめる
-			return members.find((member) => member.email === email)?.id ?? null;
+			// 絞り込みが効かなかった場合に別人を返さないよう、uuid を確かめる
+			return members.find((member) => member.uuid === uuid)?.id ?? null;
 		},
 
 		async listMembers(ids) {
@@ -202,23 +196,6 @@ async function isMemberNotFound(response: Response): Promise<boolean> {
 		.json()
 		.catch(() => null);
 	return errorsSchema.safeParse(body).data?.errors[0]?.type === "NotFoundError";
-}
-
-function isInvalidTokenError(error: unknown): boolean {
-	return (
-		error instanceof errors.JWTInvalid ||
-		error instanceof errors.JWTExpired ||
-		error instanceof errors.JWTClaimValidationFailed ||
-		error instanceof errors.JWSInvalid ||
-		error instanceof errors.JWSSignatureVerificationFailed ||
-		error instanceof errors.JOSEAlgNotAllowed ||
-		error instanceof errors.JWKSNoMatchingKey
-	);
-}
-
-/** Ghost のフィルター（NQL）の文字列に入れる値をエスケープする */
-function escapeFilterValue(value: string): string {
-	return value.replace(/[\\']/g, "\\$&");
 }
 
 /** Admin API key から短命のトークンを作る（Ghost Admin API の認証方式） */

@@ -1,10 +1,9 @@
 /**
  * 連携ページの API（createApp）のテスト
  *
- * Ghost・Twitch・Discord への通信だけを差し替え、署名の検証と D1 への保存は実物で動かす。
- * テストの会員は山田さん（ghost-山田）で、Ghost が発行するものと同じ形の本人確認トークンを使う。
+ * Ghost・Twitch・Discord への通信だけを差し替え、Cookie の署名の検証と D1 への保存は実物で動かす。
+ * テストの会員は山田さん（ghost-山田）で、Ghost のログイン Cookie を持っている。
  */
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import {
 	afterAll,
 	afterEach,
@@ -21,8 +20,13 @@ import { createLinkStore, type LinkStore } from "./link-store";
 import { createTestDatabase, type TestDatabase } from "./test-database";
 
 const SITE = "https://hanatane.test";
-const MEMBERS_API = `${SITE}/members/api`;
-const YAMADA = { id: "ghost-山田", email: "yamada@example.com" };
+const YAMADA = {
+	id: "ghost-山田",
+	uuid: "11111111-1111-4111-8111-111111111111",
+};
+/** Ghost がログイン中の会員に渡す Cookie */
+const LOGIN_COOKIE =
+	"ghost-members-ssr=yamada%40example.com; ghost-members-ssr.sig=signature";
 
 const config: AppConfig = {
 	GHOST_URL: SITE,
@@ -42,8 +46,6 @@ const config: AppConfig = {
 
 let database: TestDatabase;
 let store: LinkStore;
-let keys: Awaited<ReturnType<typeof generateKeyPair>>;
-let jwks: { keys: object[] };
 
 /** 差し替えた外部サービスが受け取ったリクエスト */
 let requests: { method: string; url: string; body: string; headers: Headers }[];
@@ -56,8 +58,6 @@ let background: Promise<unknown>[];
 beforeAll(async () => {
 	database = await createTestDatabase();
 	store = createLinkStore(database.db);
-	keys = await generateKeyPair("RS512");
-	jwks = { keys: [{ ...(await exportJWK(keys.publicKey)), kid: "ghost-key" }] };
 });
 afterAll(() => database.dispose());
 // 連携直後の同期が残っていると、次のテストのデータを書き換えることがある
@@ -70,7 +70,8 @@ beforeEach(async () => {
 	requests = [];
 	background = [];
 	responses = {
-		[`GET ${SITE}/members/.well-known/jwks.json`]: () => Response.json(jwks),
+		[`GET ${SITE}/members/api/member/`]: () =>
+			Response.json({ uuid: YAMADA.uuid }),
 		[`GET ${SITE}/ghost/api/admin/members/`]: () =>
 			Response.json({ members: [YAMADA] }),
 		"POST https://id.twitch.tv/oauth2/token": () =>
@@ -110,28 +111,15 @@ beforeEach(async () => {
 	});
 });
 
-/** Ghost の /members/api/session が返すものと同じ形のトークン */
-const createMemberToken = (
-	overrides: { scope?: string; audience?: string; expiresAt?: string } = {},
-) =>
-	new SignJWT({ scope: overrides.scope ?? "members:identity" })
-		.setProtectedHeader({ alg: "RS512", kid: "ghost-key" })
-		.setSubject(YAMADA.email)
-		.setIssuer(MEMBERS_API)
-		.setAudience(overrides.audience ?? MEMBERS_API)
-		.setIssuedAt()
-		.setExpirationTime(overrides.expiresAt ?? "10m")
-		.sign(keys.privateKey);
-
-const callApi = async (method: string, path: string, token?: string) =>
-	app(
-		new Request(`${SITE}/connect/api${path}`, {
-			method,
-			headers: {
-				Authorization: `Bearer ${token ?? (await createMemberToken())}`,
-			},
-		}),
-	);
+/** 連携ページのスクリプトからの呼び出し */
+const callApi = async (
+	method: string,
+	path: string,
+	headers: Record<string, string> = {
+		"X-Connect-Request": "1",
+		Cookie: `_ga=analytics; ${LOGIN_COOKIE}`,
+	},
+) => app(new Request(`${SITE}/connect/api${path}`, { method, headers }));
 
 /** 連携を始め、認可画面の URL と、ブラウザに保存される Cookie を返す */
 const startConnect = async (provider: "twitch" | "discord") => {
@@ -180,36 +168,48 @@ describe("本人確認", () => {
 		expect(response.headers.get("Cache-Control")).toBe("no-store");
 	});
 
-	it("トークンが無ければ 401 を返す", async () => {
-		const response = await app(new Request(`${SITE}/connect/api/status`));
+	it("ログイン中の会員を Ghost に尋ね、ログインの Cookie だけを渡す", async () => {
+		await callApi("GET", "/status");
+		const inquiry = requests.find((r) =>
+			r.url.includes("/members/api/member/"),
+		);
+		expect(inquiry?.headers.get("Cookie")).toBe(LOGIN_COOKIE);
+		const search = requests.find((r) => r.url.includes("/ghost/api/admin/"));
+		expect(new URL(search?.url ?? "").searchParams.get("filter")).toBe(
+			`uuid:'${YAMADA.uuid}'`,
+		);
+	});
+
+	it("Ghost が未ログインと答えたら 401 を返す", async () => {
+		responses[`GET ${SITE}/members/api/member/`] = () =>
+			new Response(null, { status: 204 });
+		expect((await callApi("GET", "/status")).status).toBe(401);
+	});
+
+	it("ログインの Cookie が無ければ、Ghost に尋ねずに 401 を返す", async () => {
+		const response = await callApi("GET", "/status", {
+			"X-Connect-Request": "1",
+			Cookie: "_ga=analytics",
+		});
 		expect(response.status).toBe(401);
+		expect(requests).toEqual([]);
 	});
 
-	it.each([
-		["期限切れ", { expiresAt: "-1m" }],
-		["別サイト向け", { audience: "https://other.test/members/api" }],
-		["読み取り専用（entitlement）", { scope: "members:entitlements:read" }],
-	])("%sのトークンは 401 を返す", async (_, overrides) => {
-		const token = await createMemberToken(overrides);
-		expect((await callApi("GET", "/status", token)).status).toBe(401);
-	});
-
-	it("Ghost 以外の鍵で署名したトークンは 401 を返す", async () => {
-		const attacker = await generateKeyPair("RS512");
-		const forged = await new SignJWT({ scope: "members:identity" })
-			.setProtectedHeader({ alg: "RS512", kid: "ghost-key" })
-			.setSubject(YAMADA.email)
-			.setIssuer(MEMBERS_API)
-			.setAudience(MEMBERS_API)
-			.setExpirationTime("10m")
-			.sign(attacker.privateKey);
-		expect((await callApi("GET", "/status", forged)).status).toBe(401);
+	it("連携ページ以外からの呼び出しは、ログイン中でも断る", async () => {
+		await store.linkAccount(YAMADA.id, "twitch", "tw-1");
+		const response = await callApi("DELETE", "/twitch", {
+			Cookie: LOGIN_COOKIE,
+		});
+		expect(response.status).toBe(403);
+		expect(await store.find(YAMADA.id)).toMatchObject({ twitchUserId: "tw-1" });
 	});
 
 	it("Ghost が別のメンバーを返したら、連携の状態を返さない", async () => {
 		responses[`GET ${SITE}/ghost/api/admin/members/`] = () =>
 			Response.json({
-				members: [{ id: "ghost-佐藤", email: "sato@example.com" }],
+				members: [
+					{ id: "ghost-佐藤", uuid: "22222222-2222-4222-8222-222222222222" },
+				],
 			});
 		expect((await callApi("GET", "/status")).status).toBe(401);
 	});

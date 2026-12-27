@@ -51,14 +51,13 @@ async function open({query = '', responses = {}} = {}) {
     const requests = [];
     const visited = [];
     const allResponses = {
-        'GET /members/api/session': () => new Response('member-token'),
         'GET /connect/api/status': () => Response.json({twitch: false, discord: false}),
         ...responses
     };
     const {window} = dom;
     window.fetch = async (path, init = {}) => {
         const key = `${init.method || 'GET'} ${path}`;
-        requests.push({key, authorization: init.headers && init.headers.Authorization});
+        requests.push({key, headers: init.headers});
         return allResponses[key]();
     };
     vm.runInNewContext(script, {window, document: window.document, URLSearchParams, console: {error() {}}});
@@ -103,7 +102,8 @@ test('未連携のサービスには「連携する」、連携済みのサー�
     assert.equal(page.note('twitch'), '連携済みです。');
     assert.notEqual(page.note('discord'), '連携済みです。');
     assert.deepEqual(page.messages(), []);
-    assert.equal(page.requests.find(r => r.key === 'GET /connect/api/status').authorization, 'Bearer member-token');
+    // API は、このヘッダーが無い呼び出し(他サイトからのもの)を断る
+    assert.equal(page.requests[0].headers['X-Connect-Request'], '1');
 });
 
 test('「連携する」を押すと認可画面へ移動する', async () => {
@@ -160,7 +160,7 @@ test('処理に失敗したら伝え、もう一度押せるようにする', as
 
 test('連携の状態を取得できなければ、押しても動かないボタンは出さない', async () => {
     const page = await open({
-        responses: {'GET /members/api/session': () => new Response(null, {status: 204})}
+        responses: {'GET /connect/api/status': () => new Response('{}', {status: 401})}
     });
     assert.deepEqual(page.buttons('twitch'), []);
     assert.equal(page.messages().length, 1);
