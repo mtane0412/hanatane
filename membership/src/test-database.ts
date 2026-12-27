@@ -19,7 +19,9 @@ export interface TestDatabase {
 
 export async function createTestDatabase(): Promise<TestDatabase> {
 	const proxy = await getPlatformProxy<{ DB: D1Database }>({
-		configPath: fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)),
+		configPath: fileURLToPath(
+			new URL("../wrangler.test.jsonc", import.meta.url),
+		),
 		persist: false,
 	});
 	const db = proxy.env.DB;
@@ -33,6 +35,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
 		db,
 		clear: async () => {
 			await db.prepare("DELETE FROM member_links").run();
+			await db.prepare("DELETE FROM twitch_authorization").run();
 		},
 		dispose: proxy.dispose,
 	};

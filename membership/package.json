@@ -2,7 +2,7 @@
 	"name": "@hanatane/membership",
 	"private": true,
 	"type": "module",
-	"description": "Twitch サブスク・Ghost・Discord の会員状態を同期する（同期内容の判定と、連携情報の保存）",
+	"description": "Twitch サブスク・Ghost・Discord の会員状態を同期する（連携ページの API と定期同期）",
 	"scripts": {
 		"test": "vitest run",
 		"lint": "biome check",

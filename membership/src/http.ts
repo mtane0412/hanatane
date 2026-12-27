@@ -5,6 +5,16 @@ import type { ZodType } from "zod";
 
 export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
+/** 外部サービスが成功以外の応答を返したときのエラー */
+export class ResponseError extends Error {
+	constructor(
+		message: string,
+		readonly status: number,
+	) {
+		super(message);
+	}
+}
+
 /** 応答が成功でなければエラーにし、JSON を schema で検証する */
 export async function fetchJson<T>(
 	fetch: Fetch,
@@ -23,9 +33,10 @@ export async function fetchJson<T>(
 export async function createResponseError(
 	url: string,
 	response: Response,
-): Promise<Error> {
+): Promise<ResponseError> {
 	const { origin, pathname } = new URL(url);
-	return new Error(
+	return new ResponseError(
 		`${origin}${pathname} が ${response.status} を返しました: ${await response.text()}`,
+		response.status,
 	);
 }
