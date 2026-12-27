@@ -247,6 +247,24 @@
 			"model": "jev-1.14.0"
 		},
 		{
+			"from": "20261227-best-buys-2026",
+			"to": "20261029-muse-home-agent",
+			"strength": 0.19,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261227-best-buys-2026",
+			"to": "devenv-2026",
+			"strength": 0.25,
+			"model": "jev-1.14.0"
+		},
+		{
+			"from": "20261227-best-buys-2026",
+			"to": "first-hunt",
+			"strength": 0.53,
+			"model": "jev-1.14.0"
+		},
+		{
 			"from": "36th-birthday-party",
 			"to": "2024-week1",
 			"strength": 0.94,

@@ -1,0 +1,24 @@
+{
+  "slug": "20261227-best-buys-2026",
+  "summary": "2026年に買ってよかったものを6つ挙げた記事。猫用の電動おもちゃ「キャッチ・ミー・イフ・ユー・キャン2」は猫が夢中になるが電池を大量に使う。JetKVMは出先から自宅のWindows機を操作でき、1PasswordのSSHロック解除などに役立った。GERBERのガットフック付きスキナーナイフは先輩猟師の勧めで買った。整備済みのiPad Pro M4とApple Pencil Proは放送大学の面接授業でレジュメへの書き込みに使った。MacBook Pro M5はM2 Airのメモリ不足を解消し、Appleの値上げ前に買えた。Frigate+では自宅カメラの物体検出モデルをClaude Codeと一緒にアノテーションして育て、エージェントの視覚を育てる作業として続けるとしている。",
+  "relations": [
+    {
+      "slug": "devenv-2026",
+      "type": "updates",
+      "reason": "Ghosttyの分割画面で複数のClaude Codeを並列に回す開発環境を書いた記事から、M2 Airのメモリ不足を理由にMacBook Pro M5へ乗り換えている。"
+    },
+    {
+      "slug": "20261029-muse-home-agent",
+      "type": "continues",
+      "reason": "Home Assistantのコネクタで家のセンサを家のエージェントに渡した記事の続きで、Frigateの検出イベントを通じてエージェントに視覚を与える作業を進めている。"
+    },
+    {
+      "slug": "first-hunt",
+      "type": "revisits",
+      "reason": "初猟で解体を見せてもらった記事から、先輩猟師の勧めでガットフック付きスキナーナイフを買い、皮剥ぎという同じ課題に道具の面から戻っている。"
+    }
+  ],
+  "annotated_at": "2026-12-27T12:32:07Z",
+  "annotator": "claude-opus-5-5",
+  "icon": "tech"
+}
