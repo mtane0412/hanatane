@@ -2,6 +2,17 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "hanatane-membership",
 	"compatibility_date": "2026-09-01",
+	"main": "src/worker.ts",
+	// 連携ページ（Ghost の固定ページ /connect/）と同じドメインで API を動かす
+	"routes": [
+		{ "pattern": "hanatane.net/connect/api/*", "zone_name": "hanatane.net" }
+	],
+	"workers_dev": false,
+	"preview_urls": false,
+	// 上のほかに必要な設定は secret として登録する（README.md 参照）
+	"vars": {
+		"GHOST_URL": "https://hanatane.net"
+	},
 	// 連携情報の保存先。database_id は、本番のデータベースを作るときに追記する
 	"d1_databases": [
 		{

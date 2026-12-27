@@ -18,6 +18,7 @@ This theme has lots of code comments to help explain what's going on just by rea
 - `post.hbs` - The template used to render individual posts
 - `page.hbs` - Used for individual pages
 - `page-odai.hbs` - Used only for the page with the slug `odai` (お題箱). Same as `page.hbs` plus the comments section
+- `page-connect.hbs` - Used only for the page with the slug `connect` (アカウント連携). Same as `page.hbs` plus the Discord / Twitch connect buttons (`assets/js/connect.js`; the API lives in `membership/`)
 - `tag.hbs` - Used for tag archives, eg. "all posts tagged with `news`"
 - `author.hbs` - Used for author archives, eg. "all posts written by Jamie"
 

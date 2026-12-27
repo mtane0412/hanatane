@@ -1,0 +1,69 @@
+{{!< default}}
+{{!-- 固定ページ「アカウント連携」(slug: connect)専用のテンプレート。本文の下に、Discord と Twitch の連携ボタンを出す。
+      ボタンの動作は assets/js/connect.js、連携の API は membership/(/connect/api/*)が受け持つ --}}
+
+{{#post}}
+
+<main class="gh-main">
+    <article class="gh-article {{post_class}}">
+
+        {{#match @page.show_title_and_feature_image}}
+            <header class="gh-article-header gh-canvas">
+                <h1 class="gh-article-title is-title">{{title}}</h1>
+                {{#if custom_excerpt}}
+                    <p class="gh-article-excerpt is-body">{{custom_excerpt}}</p>
+                {{/if}}
+                {{> "feature-image"}}
+            </header>
+        {{/match}}
+
+        <section class="gh-content gh-canvas is-body">
+            {{content}}
+        </section>
+
+        <section class="gh-canvas">
+            {{#if @member}}
+                <div class="gh-connect" data-connect>
+                    {{!-- data-connect-result の値は membership/src/app.ts の ConnectResult と一致させる --}}
+                    <div role="status">
+                        <p data-connect-result="linked" hidden>{{t "Account connected"}}</p>
+                        <p data-connect-result="disconnected" hidden>{{t "Account disconnected"}}</p>
+                        <p data-connect-result="cancelled" hidden>{{t "Connection cancelled"}}</p>
+                        <p data-connect-result="used-by-another-member" hidden>{{t "This account is connected to another member"}}</p>
+                        <p data-connect-result="another-account-linked" hidden>{{t "Disconnect the current account first"}}</p>
+                        <p data-connect-result="failed" hidden>{{t "Connection failed"}}</p>
+                    </div>
+                    <div class="gh-connect-row" data-connect-provider="discord">
+                        <div>
+                            <h2 class="gh-connect-name">Discord</h2>
+                            <p class="gh-connect-note" data-connect-when="unlinked">{{t "Discord connection note"}}</p>
+                            <p class="gh-connect-note" data-connect-when="linked" hidden>{{t "Connected"}}</p>
+                        </div>
+                        <button class="gh-button" type="button" data-connect-when="unlinked" data-connect-action="connect" aria-label="Discord: {{t "Connect"}}" hidden>{{t "Connect"}}</button>
+                        <button class="gh-connect-disconnect" type="button" data-connect-when="linked" data-connect-action="disconnect" aria-label="Discord: {{t "Disconnect"}}" hidden>{{t "Disconnect"}}</button>
+                    </div>
+                    <div class="gh-connect-row" data-connect-provider="twitch">
+                        <div>
+                            <h2 class="gh-connect-name">Twitch</h2>
+                            <p class="gh-connect-note" data-connect-when="unlinked">{{t "Twitch connection note"}}</p>
+                            <p class="gh-connect-note" data-connect-when="linked" hidden>{{t "Connected"}}</p>
+                        </div>
+                        <button class="gh-button" type="button" data-connect-when="unlinked" data-connect-action="connect" aria-label="Twitch: {{t "Connect"}}" hidden>{{t "Connect"}}</button>
+                        <button class="gh-connect-disconnect" type="button" data-connect-when="linked" data-connect-action="disconnect" aria-label="Twitch: {{t "Disconnect"}}" hidden>{{t "Disconnect"}}</button>
+                    </div>
+                </div>
+            {{else}}
+                <div class="gh-connect">
+                    <p>{{t "Sign in to connect your accounts"}}</p>
+                    <div class="gh-connect-signin">
+                        <a class="gh-button" href="#/portal/signin" data-portal="signin">{{t "Sign in"}}</a>
+                        <a href="#/portal/signup/free" data-portal="signup/free">{{t "Sign up for free"}}</a>
+                    </div>
+                </div>
+            {{/if}}
+        </section>
+
+    </article>
+</main>
+
+{{/post}}

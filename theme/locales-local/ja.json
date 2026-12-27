@@ -44,5 +44,18 @@
     "Upgrade your account": "有料メンバーになる",
     "Subscribe now": "メンバーになる",
     "Already have an account?": "登録済みの方は",
-    "Email sent": "送信しました"
+    "Email sent": "送信しました",
+    "Account connected": "連携しました。",
+    "Account disconnected": "連携を外しました。",
+    "Connect": "連携する",
+    "Connected": "連携済みです。",
+    "Connection cancelled": "連携を取りやめました。",
+    "Connection failed": "うまくいきませんでした。時間をおいて、もう一度お試しください。",
+    "Disconnect": "連携を外す",
+    "Disconnect the current account first": "別のアカウントと連携しています。いまの連携を外してから、もう一度お試しください。",
+    "Discord connection note": "Discordに接続しているTwitchアカウントも、一緒に連携します。",
+    "Sign in to connect your accounts": "連携するには、ログインしてください。",
+    "Sign up for free": "無料で登録する",
+    "This account is connected to another member": "このアカウントは、ほかのメンバーが連携しています。",
+    "Twitch connection note": "サブスクしているアカウントを選んでください。"
 }

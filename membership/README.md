@@ -12,7 +12,7 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 | 範囲 | 状態 |
 |---|---|
 | 同期内容の判定（`src/plan.ts`）と連携情報の保存（`src/link-store.ts`） | 実装済み |
-| 連携ページ（Ghost の本人確認、Twitch / Discord の認可、連携の解除） | 未実装 |
+| 連携ページの API（`src/app.ts`）と画面（`theme/page-connect.hbs`・`theme/assets/js/connect.js`） | 実装済み（本番は未設定） |
 | 定期同期（各サービスの API 呼び出し）と本番設定 | 未実装 |
 
 ## アカウントの紐づけ
@@ -20,6 +20,32 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 メールアドレスの一致では紐づけません。Ghost にログイン中のメンバーが連携ページで Twitch・Discord を認可し、各サービスの ID を Cloudflare D1 に保存します。
 
 保存するのは ID と付与の期限だけで、メールアドレスと表示名は保存しません。1つの外部アカウントを連携できるのは、1人の Ghost メンバーだけです。
+
+## 連携ページ
+
+画面は Ghost の固定ページ `/connect/`、API は同じドメインの `/connect/api/*` で動く Worker です。Ghost に slug が `connect` のページを公開するまで、画面は表示されません。
+
+1. 画面が Ghost の `/members/api/session` から本人確認トークンを受け取り、API に送る
+2. API がトークンの署名を Ghost の公開鍵（`/members/.well-known/jwks.json`）で検証し、Admin API で会員の ID を引く
+3. 連携を始めた会員を署名付き Cookie に保存し、Twitch / Discord の認可画面へ移動する
+4. 認可画面から戻ったら、Cookie と URL の `state` が一致することを確かめて、アカウントの ID を保存する
+
+- Discord に接続済みの Twitch アカウントが1つだけなら、一緒に連携します。本人がすでに Twitch を連携していれば、置き換えません
+- Discord の連携を外すときは、先に Bot でロールを外します。失敗したら連携を残します
+
+### 本番の設定
+
+次のアプリを登録し、値を `wrangler secret put <名前>` で登録します。
+
+| 登録先 | 設定 | 登録する secret |
+|---|---|---|
+| [Twitch の開発者コンソール](https://dev.twitch.tv/console/apps) | リダイレクト URL: `https://hanatane.net/connect/api/twitch/callback` | `TWITCH_CLIENT_ID`、`TWITCH_CLIENT_SECRET` |
+| [Discord の開発者ポータル](https://discord.com/developers/applications) | リダイレクト URL: `https://hanatane.net/connect/api/discord/callback` | `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET` |
+| 同じ Discord アプリの Bot | サーバーに追加し、権限は「ロールの管理」だけにする。Bot のロールを `Ghost Subscriber` より上に置く | `DISCORD_BOT_TOKEN`、`DISCORD_GUILD_ID`、`DISCORD_SUBSCRIBER_ROLE_ID` |
+| Ghost の Custom integration | なし | `GHOST_ADMIN_API_KEY`（Admin API key） |
+| なし | `openssl rand -hex 32` で作る | `STATE_SECRET` |
+
+データベースは `wrangler d1 create hanatane-membership` で作り、`wrangler.jsonc` に `database_id` を追記してから、`wrangler d1 migrations apply DB --remote` でテーブルを作ります。
 
 ## 判定の規則
 
@@ -44,7 +70,7 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 
 ## 判定結果を適用する側の要件（未実装）
 
-判定から適用までの間に状態が変わると、古い判定で正しい変更を上書きすることがあります。連携ページと定期同期は、次を守って実装します。
+判定から適用までの間に状態が変わると、古い判定で正しい変更を上書きすることがあります。定期同期は、次を守って実装します。
 
 - 同じメンバーに対する連携・解除・同期の処理を、同時に実行しない。定期同期と連携解除が重なると、解除した Discord アカウントにロールを付け直すおそれがあるため
 - Ghost を更新する直前に、そのメンバーの状態を取得し直して判定する。ティアの更新は全体の置き換えなので、古い状態で更新すると、その間に管理者が付けたティアを消すおそれがあるため（取得し直しても、更新までのわずかな間の変更は防げない）
@@ -65,4 +91,4 @@ pnpm --filter ./membership type-check
 pnpm --filter ./membership lint
 ```
 
-`link-store.test.ts` は、`wrangler` が起動するローカルの D1 に `migrations/` を適用して検証します。データは保存されません。
+`link-store.test.ts` と `app.test.ts` は、`wrangler` が起動するローカルの D1 に `migrations/` を適用して検証します。データは保存されません。
