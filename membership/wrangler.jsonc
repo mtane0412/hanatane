@@ -14,7 +14,7 @@
 		"GHOST_URL": "https://hanatane.net",
 		"GHOST_COFFEE_TIER_ID": "67d974ce0fd89c00011f1836",
 		// log: 変更内容をログに出すだけ。apply: Ghost と Discord を実際に変更する
-		"SYNC_MODE": "log"
+		"SYNC_MODE": "apply"
 	},
 	// 定期同期（毎時17分）
 	"triggers": { "crons": ["17 * * * *"] },
