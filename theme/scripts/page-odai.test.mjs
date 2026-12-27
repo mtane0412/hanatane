@@ -12,6 +12,7 @@ import Handlebars from 'handlebars';
 
 // 先頭の `{{!< default}}` は Ghost のレイアウト指定で、素の Handlebars ではコメントとして無視される
 const template = readFileSync(new URL('../page-odai.hbs', import.meta.url), 'utf8');
+const translations = JSON.parse(readFileSync(new URL('../locales-local/ja.json', import.meta.url), 'utf8'));
 
 /**
  * テンプレートをお題箱ページのコンテキストで描画する。
@@ -25,6 +26,7 @@ function render(canComment) {
     hbs.registerHelper('match', function (value, options) {
         return value ? options.fn(this) : options.inverse(this);
     });
+    hbs.registerHelper('t', key => translations[key]);
     hbs.registerHelper('post_class', () => 'post page');
     hbs.registerHelper('content', () => new Handlebars.SafeString('<p>聞いてみたい話を書いてください。</p>'));
     // `comments` は値(`{{#if comments}}`)とヘルパー(`{{comments title="…"}}`)の両方で使われる。
@@ -43,6 +45,7 @@ test('お題箱を読めるメンバーには、本文の下にコメント欄�
     const html = render(true);
     assert.ok(html.includes('お題箱</h1>'), html);
     assert.ok(html.includes('data-title="お題"'), html);
+    assert.ok(html.includes('聞いてみたい話'), html);
     assert.ok(html.indexOf('data-ghost-comments') > html.indexOf('聞いてみたい話'), html);
 });
 
