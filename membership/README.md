@@ -12,8 +12,8 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 | 範囲 | 状態 |
 |---|---|
 | 同期内容の判定（`src/plan.ts`）と連携情報の保存（`src/link-store.ts`） | 実装済み |
-| 連携ページの API（`src/app.ts`）と画面（`theme/page-connect.hbs`・`theme/assets/js/connect.js`） | 実装済み（本番は未設定） |
-| 定期同期と、連携直後の同期（`src/sync.ts`） | 実装済み（本番は未設定） |
+| 連携ページの API（`src/app.ts`）と画面（`theme/page-connect.hbs`・`theme/assets/js/connect.js`） | 稼働中 |
+| 定期同期と、連携直後の同期（`src/sync.ts`） | 稼働中（`SYNC_MODE` は `log`） |
 
 ## アカウントの紐づけ
 
@@ -74,7 +74,9 @@ Twitch サブスク → Discord のロールは Discord の Twitch 連携が行�
 | Ghost の Custom integration | なし | `GHOST_ADMIN_API_KEY`（Admin API key） |
 | なし | `openssl rand -hex 32` で作る | `STATE_SECRET` |
 
-データベースは `wrangler d1 create hanatane-membership` で作り、`wrangler.jsonc` に `database_id` を追記してから、`wrangler d1 migrations apply DB --remote` でテーブルを作ります。
+`STATE_SECRET` 以外の値は、1Password の `dev` 保管庫の `hanatane-membership` に控えがあります（`TWITCH_BROADCASTER_ID` は公開情報のため控えていません）。
+
+データベースは作成済みです。`migrations/` に SQL を追加したら、`wrangler d1 migrations apply DB --remote` で適用してからデプロイします。
 
 次の順で始めます。
 

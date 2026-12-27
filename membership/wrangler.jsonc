@@ -28,11 +28,12 @@
 		"bindings": [{ "name": "EXCLUSIVE_LOCK", "class_name": "ExclusiveLock" }]
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExclusiveLock"] }],
-	// 連携情報の保存先。database_id は、本番のデータベースを作るときに追記する
+	// 連携情報の保存先
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "hanatane-membership",
+			"database_id": "224f76e7-9dbe-49ec-a279-88f6c34871bb",
 			"migrations_dir": "migrations"
 		}
 	]
