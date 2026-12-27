@@ -23,6 +23,8 @@ export type LinkResult =
 
 export interface LinkStore {
 	list(): Promise<MemberLink[]>;
+	/** 1人分の連携情報を返す。無ければ null */
+	find(ghostMemberId: string): Promise<MemberLink | null>;
 	linkAccount(
 		ghostMemberId: string,
 		provider: Provider,
@@ -77,19 +79,17 @@ export function createLinkStore(db: D1Database): LinkStore {
 	return {
 		async list() {
 			const { results } = await db
-				.prepare(
-					`SELECT ghost_member_id, twitch_user_id, discord_user_id,
-						grant_expires_at, pending_grant_expires_at
-					 FROM member_links ORDER BY ghost_member_id`,
-				)
+				.prepare("SELECT * FROM member_links ORDER BY ghost_member_id")
 				.all<MemberLinkRow>();
-			return results.map((row) => ({
-				ghostMemberId: row.ghost_member_id,
-				twitchUserId: row.twitch_user_id,
-				discordUserId: row.discord_user_id,
-				grantExpiresAt: toDate(row.grant_expires_at),
-				pendingGrantExpiresAt: toDate(row.pending_grant_expires_at),
-			}));
+			return results.map(toMemberLink);
+		},
+
+		async find(ghostMemberId) {
+			const row = await db
+				.prepare("SELECT * FROM member_links WHERE ghost_member_id = ?1")
+				.bind(ghostMemberId)
+				.first<MemberLinkRow>();
+			return row && toMemberLink(row);
 		},
 
 		async linkAccount(ghostMemberId, provider, accountId) {
@@ -180,6 +180,16 @@ export function createLinkStore(db: D1Database): LinkStore {
 				.bind(ghostMemberId)
 				.run();
 		},
+	};
+}
+
+function toMemberLink(row: MemberLinkRow): MemberLink {
+	return {
+		ghostMemberId: row.ghost_member_id,
+		twitchUserId: row.twitch_user_id,
+		discordUserId: row.discord_user_id,
+		grantExpiresAt: toDate(row.grant_expires_at),
+		pendingGrantExpiresAt: toDate(row.pending_grant_expires_at),
 	};
 }
 

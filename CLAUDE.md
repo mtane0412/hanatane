@@ -9,7 +9,7 @@ hanatane.net（Ghost）に関わるものを束ねるモノレポ。パッケー
 | `theme/` | Ghost テーマ（TryGhost/Source から派生、upstream 同期は終了し独自開発） | `theme/AGENTS.md` |
 | `ogp/` | OGP 画像生成。手動作成 Web アプリ（Cloudflare Workers）と、Ghost の `og_image` への事前生成 | `ogp/CLAUDE.md` |
 | `posts/` | 記事の管理（新規は Markdown、既存は `pull` で取り込んだ Lexical JSON）と、Ghost 公式 CLI `ghst` による反映。メンバー限定記事は `posts/content/private/` に sops+age で暗号化して置く。公開前の slug・excerpt・tags の整備は Claude Code が `.claude/skills/publish-prepare` で行う（統制語彙は `posts/tags.json`）。Hyperstrata の注釈（要約と過去記事との関係）は `posts/strata/` に置き、Claude Code が `.claude/skills/strata-annotate` で書く。記事の作成・更新は `.claude/skills/ghost-posts` を使う | `posts/README.md` |
-| `membership/` | Twitch サブスク・Ghost・Discord の会員状態の同期（判定ロジックと連携情報の保存。連携ページと定期同期は未実装）。個人データはコミットしない | `membership/README.md` |
+| `membership/` | Twitch サブスク・Ghost・Discord の会員状態の同期（判定ロジック、連携情報の保存、連携ページ `/connect/` の API。画面は `theme/page-connect.hbs`。定期同期は未実装）。個人データはコミットしない | `membership/README.md` |
 | `infra/` | さくら VPS の構成管理（Ansible、OpenTofu、sops+age 暗号化シークレット） | `infra/README.md`, `infra/docs/runbook.md` |
 | `packages/` | 共有パッケージ（今後: Ghost Admin API クライアントの共通化） | |
 | `local/` | ローカル確認環境。本番と同じ Ghost の Docker イメージで `theme/` を表示し、`posts/content/` の公開記事を公開日付きで投入する | `local/README.md` |

@@ -1,42 +1,25 @@
 /**
  * 連携情報の保存（LinkStore）のテスト
  *
- * ローカルの D1（wrangler が起動する、保存されないデータベース）に migrations/ の SQL を適用し、本番と同じスキーマで読み書きを検証する。
+ * 本番と同じスキーマのローカルの D1（test-database.ts）で読み書きを検証する。
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import type { D1Database } from "@cloudflare/workers-types";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { getPlatformProxy } from "wrangler";
 import { createLinkStore, type LinkStore } from "./link-store";
+import { createTestDatabase, type TestDatabase } from "./test-database";
 
 const YAMADA = "ghost-山田";
 const SATO = "ghost-佐藤";
-const MIGRATIONS_DIR = new URL("../migrations/", import.meta.url);
 
-let disposeProxy: () => Promise<void>;
+let database: TestDatabase;
 let store: LinkStore;
-let clearLinks: () => Promise<unknown>;
 
 beforeAll(async () => {
-	const proxy = await getPlatformProxy<{ DB: D1Database }>({
-		configPath: fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)),
-		persist: false,
-	});
-	disposeProxy = proxy.dispose;
-	const db = proxy.env.DB;
-	for (const file of readdirSync(MIGRATIONS_DIR).sort()) {
-		const sql = readFileSync(new URL(file, MIGRATIONS_DIR), "utf8");
-		for (const statement of sql.split(";").filter((part) => part.trim())) {
-			await db.prepare(statement).run();
-		}
-	}
-	store = createLinkStore(db);
-	clearLinks = () => db.prepare("DELETE FROM member_links").run();
+	database = await createTestDatabase();
+	store = createLinkStore(database.db);
 });
 
-beforeEach(() => clearLinks());
-afterAll(() => disposeProxy());
+beforeEach(() => database.clear());
+afterAll(() => database.dispose());
 
 describe("アカウントの連携", () => {
 	it("Twitch と Discord を同じメンバーに順に連携できる", async () => {
@@ -179,6 +162,12 @@ describe("付与の記録", () => {
 			store.beginGrant(YAMADA, { current: null, next: expiresAt }),
 		).rejects.toThrow();
 	});
+});
+
+it("1人分の連携情報を取得でき、無ければ null を返す", async () => {
+	await store.linkAccount(YAMADA, "twitch", "tw-1");
+	expect(await store.find(YAMADA)).toMatchObject({ twitchUserId: "tw-1" });
+	expect(await store.find(SATO)).toBeNull();
 });
 
 it("連携情報を削除すると、そのメンバーの行だけが消える", async () => {

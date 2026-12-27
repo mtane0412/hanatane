@@ -453,6 +453,67 @@ summary.gh-strata-layers-title {
     font-family: var(--font);
 }
 
+/* アカウント連携(page-connect.hbs)。サービスごとに 1 行で、右端にボタンを置く */
+.gh-connect {
+    margin: 40px 0 80px;
+    font-size: 1.6rem;
+}
+
+.gh-connect [role="status"] > p {
+    margin-bottom: 24px;
+    font-weight: 700;
+}
+
+.gh-connect-row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+}
+
+.gh-connect-row > div {
+    flex: 1;
+}
+
+.gh-connect-row > button {
+    flex-shrink: 0;
+}
+
+.gh-connect [hidden] {
+    display: none;
+}
+
+.gh-connect-name {
+    font-family: var(--font);
+    font-size: 1.8rem;
+}
+
+.gh-connect-note {
+    margin-top: 4px;
+    font-size: 1.4rem;
+    color: var(--quiet);
+}
+
+.gh-connect-disconnect {
+    padding: 0.8em 0;
+    font: inherit;
+    font-size: 1.5rem;
+    color: var(--quiet);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.gh-connect-signin {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin-top: 24px;
+}
+
 .gh-comments {
     margin-block: 72px;
 }
