@@ -10,12 +10,10 @@ interface Env extends AppConfig {
 	DB: D1Database;
 }
 
-/** Ghost の公開鍵のキャッシュを引き継ぐため、同じインスタンスの間は使い回す */
-let app: ReturnType<typeof createApp> | undefined;
-
 export default {
 	fetch(request: Request, env: Env): Promise<Response> {
-		app ??= createApp({
+		// 使い回すと、secret を更新した後も古い値を使い続けることがあるため、リクエストごとに作る
+		const app = createApp({
 			config: env,
 			db: env.DB,
 			fetch: (input, init) => fetch(input, init),

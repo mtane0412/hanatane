@@ -23,7 +23,12 @@ import { createLinkStore, type LinkResult, type Provider } from "./link-store";
 import { createOAuthClients, type OAuthConfig } from "./oauth";
 
 const API_PATH = "/connect/api";
-const COOKIE_NAME = "__Secure-connect-oauth";
+
+/** Cookie 名の先頭。別のタブで始めた連携と混ざらないよう、後ろに state を付けて分ける */
+const COOKIE_PREFIX = "__Secure-connect-";
+
+/** crypto.randomUUID() の形式 */
+const STATE_PATTERN = /^[0-9a-f-]{36}$/;
 
 /** 認可画面で操作を終えるまでの制限時間（秒） */
 const CONNECT_TIMEOUT_SECONDS = 600;
@@ -69,7 +74,7 @@ export function createApp({
 			{
 				headers: {
 					"Cache-Control": "no-store",
-					"Set-Cookie": createCookie(session, CONNECT_TIMEOUT_SECONDS),
+					"Set-Cookie": createCookie(state, session, CONNECT_TIMEOUT_SECONDS),
 				},
 			},
 		);
@@ -79,12 +84,13 @@ export function createApp({
 		request: Request,
 		provider: Provider,
 	): Promise<ConnectResult> => {
-		const { payload } = await jwtVerify(readCookie(request), stateKey, {
+		const { searchParams } = new URL(request.url);
+		const state = searchParams.get("state") ?? "";
+		const { payload } = await jwtVerify(readCookie(request, state), stateKey, {
 			algorithms: ["HS256"],
 			audience: provider,
 		});
-		const { searchParams } = new URL(request.url);
-		if (!payload.sub || payload.state !== searchParams.get("state")) {
+		if (!payload.sub || payload.state !== state) {
 			throw new Error("連携を始めたときの state と一致しません");
 		}
 		if (searchParams.get("error") === "access_denied") return "cancelled";
@@ -115,14 +121,16 @@ export function createApp({
 				return "failed";
 			},
 		);
-		return new Response(null, {
-			status: 302,
-			headers: {
-				Location: `${config.GHOST_URL}/connect/?${new URLSearchParams({ provider, result })}`,
-				"Cache-Control": "no-store",
-				"Set-Cookie": createCookie("", 0),
-			},
+		const headers = new Headers({
+			Location: `${config.GHOST_URL}/connect/?${new URLSearchParams({ provider, result })}`,
+			"Cache-Control": "no-store",
 		});
+		const state = new URL(request.url).searchParams.get("state");
+		// state は URL から来る値なので、自分が発行した形のときだけ Cookie 名に使う
+		if (state && STATE_PATTERN.test(state)) {
+			headers.set("Set-Cookie", createCookie(state, "", 0));
+		}
+		return new Response(null, { status: 302, headers });
 	};
 
 	const disconnect = async (memberId: string, provider: Provider) => {
@@ -198,12 +206,16 @@ function respondError(status: number, message: string): Response {
 }
 
 /** 認可画面からの遷移（他サイトからの GET）でも送られるよう、SameSite は Lax にする */
-function createCookie(value: string, maxAgeSeconds: number): string {
-	return `${COOKIE_NAME}=${value}; Path=${API_PATH}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Lax`;
+function createCookie(
+	state: string,
+	value: string,
+	maxAgeSeconds: number,
+): string {
+	return `${COOKIE_PREFIX}${state}=${value}; Path=${API_PATH}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-function readCookie(request: Request): string {
-	const prefix = `${COOKIE_NAME}=`;
+function readCookie(request: Request, state: string): string {
+	const prefix = `${COOKIE_PREFIX}${state}=`;
 	const cookie = request.headers
 		.get("Cookie")
 		?.split("; ")

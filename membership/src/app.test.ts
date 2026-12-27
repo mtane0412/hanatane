@@ -308,6 +308,39 @@ describe("Discord の連携", () => {
 	});
 });
 
+it("別々のタブで同時に始めても、それぞれ連携できる", async () => {
+	const twitch = await startConnect("twitch");
+	const discord = await startConnect("discord");
+	// ブラウザは、名前が同じ Cookie を新しい値で上書きする
+	const cookies = new Map(
+		[twitch.cookie, discord.cookie].map((pair) => {
+			const [name = "", value = ""] = pair.split("=");
+			return [name, value];
+		}),
+	);
+	const send = async (provider: "twitch" | "discord", authorizeUrl: URL) => {
+		const response = await returnFrom(
+			provider,
+			{
+				code: "認可コード",
+				state: authorizeUrl.searchParams.get("state") ?? "",
+			},
+			[...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
+		);
+		// 使い終わった Cookie をブラウザから消す（Max-Age=0）
+		const removed = response.headers.get("Set-Cookie")?.split("=")[0];
+		if (removed) cookies.delete(removed);
+	};
+	await send("twitch", twitch.authorizeUrl);
+	await send("discord", discord.authorizeUrl);
+
+	expect(await store.find(YAMADA.id)).toMatchObject({
+		twitchUserId: "tw-1",
+		discordUserId: "dc-1",
+	});
+	expect(cookies.size).toBe(0);
+});
+
 describe("認可画面から不正に戻ってきたとき", () => {
 	const FAILED = `${SITE}/connect/?provider=twitch&result=failed`;
 

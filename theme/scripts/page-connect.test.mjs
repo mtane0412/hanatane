@@ -115,18 +115,22 @@ test('「連携する」を押すと認可画面へ移動する', async () => {
 });
 
 test('「連携を外す」を押すと解除し、ボタンが「連携する」に戻る', async () => {
-    let linked = true;
+    let statusRequests = 0;
     const page = await open({
         responses: {
-            'GET /connect/api/status': () => Response.json({twitch: linked, discord: false}),
-            'DELETE /connect/api/twitch': () => {
-                linked = false;
-                return new Response(null, {status: 204});
-            }
+            // 解除の後に状態を取得できなくても、解除に成功したことは正しく伝える
+            'GET /connect/api/status': () => {
+                statusRequests += 1;
+                return statusRequests === 1
+                    ? Response.json({twitch: true, discord: true})
+                    : new Response('{}', {status: 500});
+            },
+            'DELETE /connect/api/twitch': () => new Response(null, {status: 204})
         }
     });
     await page.click('twitch');
     assert.deepEqual(page.buttons('twitch'), ['連携する']);
+    assert.deepEqual(page.buttons('discord'), ['連携を外す']);
     assert.deepEqual(page.messages(), ['連携を外しました。']);
 });
 

@@ -46,14 +46,17 @@
             });
         }
 
-        async function refresh() {
+        function showStatus(provider, linked) {
+            const row = root.querySelector('[data-connect-provider="' + provider + '"]');
+            row.querySelectorAll('[data-connect-when]').forEach(function (element) {
+                element.hidden = (element.dataset.connectWhen === 'linked') !== linked;
+            });
+        }
+
+        async function loadStatus() {
             const status = await (await callApi('GET', '/status')).json();
             PROVIDERS.forEach(function (provider) {
-                const row = root.querySelector('[data-connect-provider="' + provider + '"]');
-                const current = status[provider] ? 'linked' : 'unlinked';
-                row.querySelectorAll('[data-connect-when]').forEach(function (element) {
-                    element.hidden = element.dataset.connectWhen !== current;
-                });
+                showStatus(provider, status[provider]);
             });
         }
 
@@ -70,7 +73,7 @@
                 return;
             }
             await callApi('DELETE', '/' + provider);
-            await refresh();
+            showStatus(provider, false);
             showResult('disconnected');
         }
 
@@ -97,7 +100,7 @@
             showResult(result);
             window.history.replaceState(null, '', window.location.pathname);
         }
-        refresh().catch(fail);
+        loadStatus().catch(fail);
     }
 
     window.HanataneConnect = {init};
