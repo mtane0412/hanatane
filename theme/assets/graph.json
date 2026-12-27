@@ -665,7 +665,7 @@
         {
           "slug": "welcome-cat",
           "type": "continues",
-          "reason": "welcome-catでお迎えした同じ猫が床下に迷い込んだ出来事の続報",
+          "reason": "「猫をお迎えした」で迎えた同じ猫が床下に迷い込んだ出来事の続報",
           "strength": 0.66
         },
         {
@@ -677,8 +677,8 @@
       ],
       "summary": "古民家で飼っている猫がある日姿を消した出来事の記録。外へ通じるドアや窓は閉まっており、夜に裏山や近所を探し、屋内外のカメラの録画も確認したが見つからず、24時間以上経過した。トイレに座ったときに鳴き声が聞こえ、野良時代に世話をしていたお姉さんと一緒に声をかけると床下から鳴き声がした。床に穴を開けるか悩んでいるうちに猫は玄関に現れ、下駄箱の下に床下へ通じる穴があるのを発見した。穴は端材でふさぎ、後でシリコンで隙間を埋める予定。再度潜った際の確保にはSwitchBotの人感センサーが役立った。境界が曖昧な古民家で猫を管理する難しさに触れ、外への脱走対策が必要だと述べて終わる。",
       "icon": "cat",
-      "annotator": "claude-sonnet-5",
-      "annotatedAt": "2026-09-10T04:52:12Z",
+      "annotator": "claude-opus-5-6",
+      "annotatedAt": "2026-12-27T02:24:09Z",
       "paneCol": 3,
       "paneLanes": {
         "rats-war-2024": 3,
@@ -932,14 +932,14 @@
         {
           "slug": "why-ghost",
           "type": "updates",
-          "reason": "フルマネージドを理由にGhostを選んだwhy-ghostの判断を、運用コスト削減のためセルフホストへ切り替え覆した",
+          "reason": "フルマネージドを理由にGhostを選んだ以前の判断を、運用コスト削減のためセルフホストへ切り替え覆した",
           "strength": 0.86
         }
       ],
       "summary": "hanatane.netのGhostを、年間300ドルのGhost Pro Creatorプランから、さくらのVPS（RAM 1GB、Debian、Docker）でのセルフホストへ移行した記録。動機は運営コストの削減と、Dockerでセルフホストが容易になったこと。手順は、Docker公式イメージでのGhost起動、Ghostサポートから取得した画像を含むコンテンツの移行、CaddyによるHTTPS化とCloudflare Proxyの有効化、Stripe接続を旧サイトで切断し新サイトで再接続してからのメンバーのインポート、Mailgunの設定、swap追加、Cloudflareのキャッシュ設定。PinturaとCloudinaryは見送った。",
       "icon": "tech",
-      "annotator": "claude-sonnet-5",
-      "annotatedAt": "2026-09-10T04:52:12Z",
+      "annotator": "claude-opus-5-6",
+      "annotatedAt": "2026-12-27T02:24:09Z",
       "paneCol": 4,
       "paneLanes": {
         "ghost-mailgun-setup": 4,
@@ -1845,14 +1845,14 @@
         {
           "slug": "2024-week1",
           "type": "continues",
-          "reason": "前回投稿（2024-week1）でXの埋め込みを使った際に気づいた不具合を報告している。",
+          "reason": "前回の「2024 week1」でXの埋め込みを使った際に気づいた不具合を報告している。",
           "strength": 0.14
         }
       ],
       "summary": "Ghostで記事を公開した際に見つけた埋め込みの問題を記した記事。Xの投稿を時系列に埋め込んで活動記録を作る方法は時間の節約になっていたが、Ghostが購読者へ送るメールでは埋め込みの画像が表示されず、Xの埋め込みスクリプトが適用される前の引用テキストだけが表示されることに気付いた。調べたところ、セキュリティ上の理由でHTMLメールではiFrameやJavaScriptが無効化されることが多く、Xは画像もスクリプトで展開するためだと分かった。メールでも正しく表示したい場合はスクリーンショットが推奨されており、今後はニュースレターの作法を意識する必要があると結論づけている。",
       "icon": "tech",
-      "annotator": "claude-sonnet-5",
-      "annotatedAt": "2026-09-10T04:52:10Z",
+      "annotator": "claude-opus-5-6",
+      "annotatedAt": "2026-12-27T02:24:09Z",
       "paneCol": 1,
       "paneLanes": {
         "2024-week1": 1

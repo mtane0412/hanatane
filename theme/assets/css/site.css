@@ -1,4 +1,4 @@
-/* 全ページの組み。1120px の枠に、ヘッダーから本文・フッターまでの左端を揃える。色と書体は tokens.css の変数だけを使う */
+/* 全ページの組み。一覧は 1120px の枠の左端に揃え、記事は 720px の 1 列を画面の中央に置く。色と書体は tokens.css の変数だけを使う */
 
 /* 1. 共通 */
 body,
@@ -55,11 +55,6 @@ body {
     padding-inline: 24px;
 }
 
-/* 左端は全ページで枠の左に揃える。文章は枠の左から --measure まで、大きな題と画像だけが枠いっぱいに広がる */
-.gh-canvas,
-.kg-width-full.kg-content-wide {
-    grid-template-columns: [full-start] minmax(24px, 1fr) [wide-start main-start] min(var(--measure), 100% - 48px) [main-end] minmax(0, calc(var(--frame) - var(--measure))) [wide-end] minmax(24px, 1fr) [full-end];
-}
 
 .gh-navigation-logo img,
 .gh-footer-logo img {
@@ -273,9 +268,8 @@ body {
 }
 
 .gh-article-title.is-title {
-    grid-column: wide;
-    font-size: clamp(3.4rem, 6.6vw, 7.6rem);
-    line-height: 1.2;
+    font-size: clamp(3rem, 5vw, 5.2rem);
+    line-height: 1.3;
     letter-spacing: -0.015em;
     text-wrap: balance;
     word-break: auto-phrase;
@@ -306,8 +300,8 @@ body {
 }
 
 .gh-article-image {
-    grid-column: wide;
-    margin-top: 48px;
+    grid-column: main;
+    margin-top: 40px;
 }
 
 .gh-article-image img {
@@ -341,73 +335,114 @@ body {
     border-left: 2px solid var(--ink);
 }
 
-/* 5. 記事の前後にある記事 */
-.gh-strata-layers.gh-canvas {
+/* 5. 記事の下(要約・関連記事・前後の記事) */
+.gh-strata-layers {
+    row-gap: 56px;
     margin-top: 72px;
 }
 
-.gh-strata-layers .gh-strata-layers-title {
-    font-family: var(--font);
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--ink);
+.gh-strata-layers:not(:has(li, [data-strata-record]:not([hidden]))),
+.gh-strata-layers-group:not(:has(li)),
+.gh-post-nav:not(:has(a)),
+.gh-strata-layers-group:not(:has(li:not([data-kind="cites"], [data-kind="cited-by"]))) .gh-strata-layers-note {
+    display: none;
 }
 
-.gh-strata-layers-group {
-    margin-top: 48px;
+.gh-strata-layers-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+summary.gh-strata-layers-title {
+    cursor: pointer;
+}
+
+.gh-strata-record-summary {
+    margin-top: 12px;
+    font-size: 1.6rem;
+    line-height: 1.9;
+}
+
+.gh-strata-record-meta,
+.gh-strata-layer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    font-size: 1.4rem;
+    line-height: 1.7;
+    color: var(--quiet);
+}
+
+.gh-strata-record-meta {
+    margin-top: 8px;
 }
 
 .gh-strata-layers-list {
     padding: 0;
     margin: 0;
+    list-style: none;
 }
 
-.gh-strata-layers-list .gh-strata-layer,
-.gh-strata-layers-list .gh-strata-layer:last-child {
-    display: block;
-    padding: 0;
-    margin-top: 24px;
-    border: 0;
+.gh-strata-layer {
+    margin-top: 28px;
 }
 
-.gh-strata-layer .gh-strata-layer-title {
-    display: block;
-    font-family: var(--font);
+.gh-strata-layer-title {
     font-size: 1.8rem;
     line-height: 1.6;
     color: var(--ink);
 }
 
-.gh-strata-layer-badges,
-.gh-strata-layer-meta {
-    display: inline-flex;
-    flex-direction: row;
-    gap: 0 12px;
-    margin-right: 12px;
-    font-size: 1.35rem;
-    color: var(--quiet);
+.gh-strata-layer-title:hover,
+.gh-post-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
 }
 
-.gh-strata-layer .gh-strata-badge {
-    padding: 0;
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: 400;
-    color: inherit;
-    background: none;
-    border: 0;
-}
-
-/* 機械が書いた読みには破線を添え、著者の文章と区別する */
 .gh-strata-layer-reason {
     display: block;
-    padding-left: 14px;
-    margin-top: 8px;
-    font-size: 1.45rem;
+    margin-top: 4px;
+    font-size: 1.5rem;
     line-height: 1.8;
     color: var(--quiet);
-    border: 0 dashed var(--quiet);
-    border-left-width: 2px;
+}
+
+.gh-strata-layers-note {
+    margin-top: 28px;
+    font-size: 1.4rem;
+    color: var(--quiet);
+}
+
+.gh-post-nav {
+    margin-top: 72px;
+}
+
+.gh-post-nav-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 40px;
+}
+
+.gh-post-nav a {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--ink);
+    text-wrap: balance;
+    word-break: auto-phrase;
+}
+
+.gh-post-nav [rel="next"] {
+    grid-column: 2;
+    text-align: right;
+}
+
+.gh-post-nav a > span {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--quiet);
 }
 
 .gh-post-share {
@@ -502,6 +537,15 @@ iframe {
 }
 
 @media (max-width: 600px) {
+    .gh-post-nav-links {
+        grid-template-columns: 1fr;
+    }
+
+    .gh-post-nav [rel="next"] {
+        grid-column: 1;
+        text-align: left;
+    }
+
     .gh-page-head {
         padding-top: 16px;
     }

@@ -1,6 +1,6 @@
 /**
- * partials/strata-layers.hbs(記事ページの本文下: 上の層・下の層に束ねた他記事へのリンク)と
- * assets/js/strata-layers.js(注釈の追加・重複の統合・経過日数・並べ替え)のテスト(#42)。
+ * partials/strata-layers.hbs(記事ページの本文下: 要約・関連記事・前後の記事)と
+ * assets/js/strata-layers.js(注釈の追加・重複の統合・並べ替え)のテスト。
  *
  * パーシャルは Ghost 本体のヘルパー群が使えないため、素の Handlebars で描画し、
  * Ghost のヘルパー `next_post` / `prev_post` / `get` / `foreach` / `match` / `t` / `date` / `asset` を
@@ -78,107 +78,71 @@ function 描画({next = null, prev = null, citing = [], referenced = [], post = 
     return hbs.compile(パーシャル)(post);
 }
 
-/**
- * 描画結果からグループごとの <li> の HTML を取り出す。
- *
- * @param {string} html
- * @param {'above'|'below'} group
- * @returns {string[]}
- */
-function グループの項目(html, group) {
-    const start = html.indexOf(`data-strata-layers-group="${group}"`);
-    assert.ok(start >= 0, html);
-    const end = html.indexOf('</div>', start);
-    return html.slice(start, end).split('<li').slice(1).map(item => '<li' + item);
+/** 描画結果から、関連記事の <li> と前後の記事の <nav> を取り出す */
+function 関連記事の行(html) {
+    const list = html.match(/<ul[^>]*data-strata-layers-list[^>]*>([\s\S]*?)<\/ul>/)[1];
+    return list.split('<li').slice(1).map(item => '<li' + item);
+}
+function 前後の記事(html) {
+    return html.match(/<nav[\s\S]*?<\/nav>/)[0];
 }
 
-test('新しい記事を「上の層」、古い記事を「下の層」に、直上・直下のバッジ付きで出し、上の層を先に置く', () => {
+test('前後の記事は関連記事に混ぜず、その下に「前の記事」「次の記事」として分けて出す', () => {
     const html = 描画({next: 上の記事, prev: 下の記事});
-    const 上 = html.indexOf('Layers above');
-    const 下 = html.indexOf('Layers below');
-    assert.ok(上 >= 0 && 下 >= 0 && 上 < 下, html);
-    const [上の項目] = グループの項目(html, 'above');
-    assert.ok(上の項目.includes('data-slug="writing-focus"'), 上の項目);
-    assert.ok(上の項目.includes('href="/writing-focus/"'), 上の項目);
-    assert.ok(上の項目.includes('「書くことに集中する」を作る'), 上の項目);
-    assert.ok(上の項目.includes('<time datetime="2026-09-12T02:00:00.000Z"'), 上の項目);
-    assert.ok(上の項目.includes('data-strata-badge="adjacent"'), 上の項目);
-    assert.ok(上の項目.includes('Directly above'), 上の項目);
-    const [下の項目] = グループの項目(html, 'below');
-    assert.ok(下の項目.includes('data-slug="hyperstrata"'), 下の項目);
-    assert.ok(下の項目.includes('Directly below'), 下の項目);
+    assert.equal(関連記事の行(html).length, 0);
+    const nav = 前後の記事(html);
+    assert.ok(html.indexOf('<nav') > html.indexOf('data-strata-layers-list'));
+    assert.match(nav, /rel="prev" href="\/hyperstrata\/"/);
+    assert.match(nav, /rel="next" href="\/writing-focus\/"/);
+    assert.ok(nav.indexOf('Previous post') < nav.indexOf('Next post'));
 });
 
-test('引用タグ(#ref-<slug>)の記事を「下の層」に Cited バッジで、現在記事を引用する記事を「上の層」に Cites this バッジで出す', () => {
-    const html = 描画({referenced: [下の記事, 引用元の記事], citing: [上の記事]});
-    const 下 = グループの項目(html, 'below');
-    assert.equal(下.length, 1, html);
-    assert.ok(下[0].includes('data-slug="hyperstrata"'), 下[0]);
-    assert.ok(下[0].includes('data-strata-badge="cites"'), 下[0]);
-    assert.ok(下[0].includes('>Cited<'), 下[0]);
-    const 上 = グループの項目(html, 'above');
-    assert.equal(上.length, 1, html);
-    assert.ok(上[0].includes('data-slug="writing-focus"'), 上[0]);
-    assert.ok(上[0].includes('data-strata-badge="cited-by"'), 上[0]);
-    assert.ok(上[0].includes('>Cites this<'), 上[0]);
+test('本文で紹介した記事と、この記事を紹介した記事を、JavaScript 無しでも関連記事に出す', () => {
+    const 行 = 関連記事の行(描画({referenced: [下の記事, 引用元の記事], citing: [上の記事]}));
+    assert.equal(行.length, 2);
+    assert.ok(行[0].includes('data-slug="writing-focus"') && 行[0].includes('data-kind="cited-by"') && 行[0].includes('>Mentions this post<'), 行[0]);
+    assert.ok(行[1].includes('data-slug="hyperstrata"') && 行[1].includes('data-kind="cites"') && 行[1].includes('>Mentioned in this post<'), 行[1]);
 });
 
-test('直下の記事が引用先でもある場合、JS 無しでは 2 行になる(JS が data-slug で 1 行に統合する)', () => {
-    const html = 描画({prev: 下の記事, referenced: [下の記事]});
-    const 下 = グループの項目(html, 'below');
-    assert.equal(下.length, 2, html);
-    assert.ok(下.every(item => item.includes('data-slug="hyperstrata"')), html);
-});
-
-test('発掘記録(details)はリンク群より前に hidden で置き、JS が要約を入れてから表示する', () => {
-    const html = 描画({next: 上の記事});
-    const 記録 = html.indexOf('data-strata-record');
-    const 上 = html.indexOf('data-strata-layers-group="above"');
-    assert.ok(記録 >= 0 && 記録 < 上, html);
-    assert.ok(/<details[^>]*data-strata-record[^>]*hidden/.test(html), html);
-    assert.ok(html.includes('Excavation record'), html);
-    assert.ok(html.includes('data-label-annotator="Excavated by"'), html);
-});
-
-test('JS が使う現在記事の slug・公開日時・graph.json の URL・ラベルを data 属性で渡す', () => {
+test('要約(details)は関連記事より前に hidden で置き、JS が中身を入れてから表示する', () => {
     const html = 描画({});
-    assert.ok(html.includes('data-strata-layers'), html);
+    assert.ok(html.indexOf('data-strata-record') < html.indexOf('data-strata-layers-list'));
+    assert.match(html, /<details[^>]*data-strata-record[^>]*hidden/);
+    assert.ok(html.includes('Summary by AI'), html);
+});
+
+test('JS が使う slug・graph.json の URL と、つながりの種類ごとの文言を data 属性で渡す', () => {
+    const html = 描画({});
     assert.ok(html.includes('data-current-slug="implementation-hyperstrata"'), html);
-    assert.ok(html.includes('data-current-published="2026-09-10T12:24:41.000Z"'), html);
     assert.ok(html.includes('data-strata-graph-url="/assets/graph.json"'), html);
-    assert.ok(html.includes('data-label-later="% days later"'), html);
-    assert.ok(html.includes('data-label-earlier="% days earlier"'), html);
-    assert.ok(html.includes('data-label-one-later="1 day later"'), html);
-    assert.ok(html.includes('data-label-one-earlier="1 day earlier"'), html);
-    assert.ok(html.includes('data-label-continues="Continues"'), html);
-    assert.ok(html.includes('data-label-revisits="Revisits"'), html);
-    assert.ok(html.includes('data-label-updates="Updates"'), html);
+    ['cites', 'cited-by', 'continues-later', 'continues-earlier', 'revisits', 'updates-later', 'updates-earlier'].forEach(kind => {
+        assert.match(html, new RegExp(`data-label-${kind}="[^"]+"`));
+    });
 });
 
-test('前後の記事も引用も無ければ <li> を 1 つも出さない(セクションは CSS の :has で隠す)', () => {
+test('読者に見せる文言に、地層の比喩や、向きの分からない言葉を使わない', () => {
+    const 訳 = JSON.parse(readFileSync(new URL('../locales-local/ja.json', import.meta.url), 'utf8'));
+    const 使う文言 = [パーシャル, ...['../post.hbs', '../partials/post-list.hbs'].map(path => readFileSync(new URL(path, import.meta.url), 'utf8'))]
+        .flatMap(template => [...template.matchAll(/\{\{t "([^"]+)"/g)].map(match => match[1]));
+    使う文言.forEach(key => assert.ok(訳[key], `${key} の訳がありません`));
+    使う文言.forEach(key => assert.doesNotMatch(訳[key], /発掘|地層|層|再訪|参照|^更新$|この後の|この前の/));
+});
+
+test('前後の記事も関連記事も無ければ <li> も前後のリンクも出さない', () => {
     const html = 描画({});
-    assert.ok(html.includes('gh-strata-layers'), html);
     assert.ok(!html.includes('<li'), html);
+    assert.ok(!前後の記事(html).includes('<a'), html);
 });
 
 test('タイトルに含まれる HTML 特殊文字はエスケープする', () => {
-    const html = 描画({next: {...上の記事, title: 'A & B <C>'}});
-    assert.ok(html.includes('A &amp; B &lt;C&gt;'), html);
+    assert.ok(描画({next: {...上の記事, title: 'A & B <C>'}}).includes('A &amp; B &lt;C&gt;'));
 });
 
-/**
- * strata-layers.js をブラウザ環境なし(document 未定義)で評価し、公開 API を取り出す。
- * vm の別レルムで生成されたオブジェクトは assert.deepEqual(strict) でプロトタイプ不一致になるため、
- * buildLayersView の戻り値は JSON を経由してテスト側レルムの値に正規化する。
- */
-function 読み込む() {
+/** strata-layers.js をブラウザ環境なしで評価する。別レルムの値は JSON を経由して正規化する */
+function 組み立てる(...args) {
     const window = {};
     vm.runInNewContext(スクリプト, {window});
-    const api = window.HyperstrataLayers;
-    return {
-        buildLayersView: (...args) => JSON.parse(JSON.stringify(api.buildLayersView(...args))),
-        formatGap: api.formatGap
-    };
+    return JSON.parse(JSON.stringify(window.HyperstrataLayers.buildRelatedView(...args)));
 }
 
 const 記事一覧 = [
@@ -225,105 +189,61 @@ const 記事一覧 = [
     }
 ];
 
-/** サーバー(パーシャル)が描画した項目を DOM から読み取った形 */
-const サーバー項目 = {
-    above: [
-        {slug: 'writing-focus', title: '「書くことに集中する」を作る', url: '/writing-focus/', publishedAt: '2026-09-12T02:00:00.000Z', badges: ['adjacent']},
-        {slug: 'writing-focus', title: '「書くことに集中する」を作る', url: '/writing-focus/', publishedAt: '2026-09-12T02:00:00.000Z', badges: ['cited-by']}
-    ],
-    below: [
-        {slug: 'hyperstrata', title: 'immutableなノートを堆積する', url: '/hyperstrata/', publishedAt: '2026-09-09T11:00:41.000Z', badges: ['adjacent']},
-        {slug: 'hyperstrata', title: 'immutableなノートを堆積する', url: '/hyperstrata/', publishedAt: '2026-09-09T11:00:41.000Z', badges: ['cites']}
-    ]
-};
+/** サーバー(パーシャル)が描画した行を DOM から読み取った形 */
+const サーバーの行 = [
+    {slug: 'writing-focus', title: '「書くことに集中する」を作る', url: '/writing-focus/', publishedAt: '2026-09-12T02:00:00.000Z', kind: 'cited-by'},
+    {slug: 'hyperstrata', title: 'immutableなノートを堆積する', url: '/hyperstrata/', publishedAt: '2026-09-09T11:00:41.000Z', kind: 'cites'}
+];
+const 種類 = view => view.rows.map(row => [row.slug, row.kind]);
 
-test('buildLayersView: 同じ slug のサーバー項目を 1 行に統合し、バッジを 直上直下 → 引用 → 注釈 の順に束ねる', () => {
-    const {buildLayersView} = 読み込む();
-    const view = buildLayersView([], 'implementation-hyperstrata', サーバー項目);
-    assert.deepEqual(view, {
-        record: null,
-        above: [{slug: 'writing-focus', title: '「書くことに集中する」を作る', url: '/writing-focus/', publishedAt: '2026-09-12T02:00:00.000Z', badges: ['adjacent', 'cited-by'], reason: null}],
-        below: [{slug: 'hyperstrata', title: 'immutableなノートを堆積する', url: '/hyperstrata/', publishedAt: '2026-09-09T11:00:41.000Z', badges: ['adjacent', 'cites'], reason: null}]
-    });
+test('graph.json が無くても、サーバーが描画した行をそのまま使う', () => {
+    const view = 組み立てる([], 'implementation-hyperstrata', サーバーの行);
+    assert.equal(view.record, null);
+    assert.deepEqual(種類(view), [['writing-focus', 'cited-by'], ['hyperstrata', 'cites']]);
 });
 
-test('buildLayersView: 注釈の関係先を下の層に、現在記事を関係先に持つ後の記事を上の層に、種類のバッジと理由付きで足す(既存の行には統合する)', () => {
-    const {buildLayersView} = 読み込む();
-    const view = buildLayersView(記事一覧, 'implementation-hyperstrata', サーバー項目);
-    assert.deepEqual(view.above, [
-        {slug: 'writing-focus', title: '「書くことに集中する」を作る', url: '/writing-focus/', publishedAt: '2026-09-12T02:00:00.000Z', badges: ['adjacent', 'cited-by', 'continues'], reason: '前回明確になった分業を仕組みとして実装した続報である。'}
+test('同じ記事は 1 行にまとめ、紹介よりも具体的なつながりの種類を、時間の向きを付けて出す', () => {
+    const view = 組み立てる(記事一覧, 'implementation-hyperstrata', サーバーの行);
+    assert.deepEqual(種類(view), [
+        ['writing-focus', 'continues-later'],
+        ['hyperstrata', 'continues-earlier'],
+        ['went-to-special-exhibition', 'revisits']
     ]);
-    assert.deepEqual(view.below, [
-        {slug: 'hyperstrata', title: 'immutableなノートを堆積する', url: '/hyperstrata/', publishedAt: '2026-09-09T11:00:41.000Z', badges: ['adjacent', 'cites', 'continues'], reason: '前回取り込んだ Hyperstrata の実装について続報として説明している。'},
-        {slug: 'went-to-special-exhibition', title: '「大船渡市の縄文土器ほぼ全部展」に行ってきた', url: '/went-to-special-exhibition/', publishedAt: '2026-05-01T00:00:00.000Z', badges: ['revisits'], reason: '企画展で見た土器の話題に別の経験から戻っている。'}
-    ]);
+    assert.equal(view.rows[0].reason, '前回明確になった分業を仕組みとして実装した続報である。');
 });
 
-test('buildLayersView: 上の層は公開日の昇順(現在記事に近い順)、下の層は降順(現在記事に近い順)に並べる', () => {
-    const {buildLayersView} = 読み込む();
-    const 項目 = {
-        above: [
-            {slug: 'far', title: '遠い後の記事', url: '/far/', publishedAt: '2026-12-01T00:00:00.000Z', badges: ['cited-by']},
-            {slug: 'near', title: '近い後の記事', url: '/near/', publishedAt: '2026-09-11T00:00:00.000Z', badges: ['cited-by']}
-        ],
-        below: [
-            {slug: 'old', title: '遠い前の記事', url: '/old/', publishedAt: '2026-01-01T00:00:00.000Z', badges: ['cites']},
-            {slug: 'recent', title: '近い前の記事', url: '/recent/', publishedAt: '2026-09-01T00:00:00.000Z', badges: ['cites']}
-        ]
-    };
-    const view = buildLayersView([], 'implementation-hyperstrata', 項目);
-    assert.deepEqual(view.above.map(item => item.slug), ['near', 'far']);
-    assert.deepEqual(view.below.map(item => item.slug), ['recent', 'old']);
+test('引用タグが付いていなくても、graph.json にある引用は両方の向きで出す', () => {
+    const posts = 記事一覧.map(post => ({...post, inferredRefs: []}));
+    assert.deepEqual(種類(組み立てる(posts, 'implementation-hyperstrata', [])), [['writing-focus', 'cited-by'], ['hyperstrata', 'cites']]);
 });
 
-test('buildLayersView: 現在記事に summary があれば発掘記録(record)として要約・発掘者・発掘日を返し、無ければ null にする', () => {
-    const {buildLayersView} = 読み込む();
-    assert.deepEqual(buildLayersView(記事一覧, 'implementation-hyperstrata', {above: [], below: []}).record, {
+test('見直しのつながりにも時間の向きを付ける', () => {
+    const posts = 記事一覧.map(post => ({...post, inferredRefs: post.inferredRefs.map(ref => ({...ref, type: 'updates'}))}));
+    assert.deepEqual(種類(組み立てる(posts, 'implementation-hyperstrata', [])).slice(0, 2), [['writing-focus', 'updates-later'], ['hyperstrata', 'updates-earlier']]);
+});
+
+test('関連記事は新しい順に並べる', () => {
+    const 行 = ['2026-01-01', '2026-12-01', '2026-09-01'].map(day => ({slug: day, title: day, url: `/${day}/`, publishedAt: `${day}T00:00:00.000Z`, kind: 'cites'}));
+    assert.deepEqual(組み立てる([], 'implementation-hyperstrata', 行).rows.map(row => row.slug), ['2026-12-01', '2026-09-01', '2026-01-01']);
+});
+
+test('要約がある記事だけ、要約と作成者・作成日を返す', () => {
+    assert.deepEqual(組み立てる(記事一覧, 'implementation-hyperstrata', []).record, {
         summary: '地層のメタファーを素直に実装した考えを述べた記事の要約。',
         annotator: 'claude-sonnet-5',
         annotatedAt: '2026-09-10T13:00:00Z'
     });
-    assert.equal(buildLayersView(記事一覧, 'hyperstrata', {above: [], below: []}).record, null);
+    assert.equal(組み立てる(記事一覧, 'hyperstrata', []).record, null);
 });
 
-test('buildLayersView: reason が無い関係(posts/strata/private/ 由来)は reason: null で足す', () => {
-    const {buildLayersView} = 読み込む();
+test('説明が無い関係(限定記事の注釈)も行として出し、一覧に無い関係先は無視する', () => {
     const posts = 記事一覧.map(post => (post.slug === 'implementation-hyperstrata'
-        ? {...post, inferredRefs: [{slug: 'hyperstrata', type: 'continues', reason: null}]}
-        : post));
-    const view = buildLayersView(posts, 'implementation-hyperstrata', {above: [], below: []});
-    assert.deepEqual(view.below, [
-        {slug: 'hyperstrata', title: 'immutableなノートを堆積する', url: '/hyperstrata/', publishedAt: '2026-09-09T11:00:41.000Z', badges: ['continues'], reason: null}
-    ]);
+        ? {...post, inferredRefs: [{slug: 'hyperstrata', type: 'continues', reason: null}, {slug: 'missing', type: 'continues', reason: null}]}
+        : {...post, refs: [], inferredRefs: []}));
+    const view = 組み立てる(posts, 'implementation-hyperstrata', []);
+    assert.deepEqual(view.rows.map(row => [row.slug, row.reason]), [['hyperstrata', null]]);
 });
 
-test('buildLayersView: 関係先 slug が posts に無い関係は無視し、currentSlug が posts に無ければサーバー項目だけを返す', () => {
-    const {buildLayersView} = 読み込む();
-    const posts = [{slug: 'a', title: 'A', url: '/a/', publishedAt: '2026-01-01T00:00:00.000Z', refs: [], inferredRefs: [{slug: 'missing', type: 'continues', reason: null}], summary: null}];
-    assert.deepEqual(buildLayersView(posts, 'a', {above: [], below: []}), {record: null, above: [], below: []});
-    const view = buildLayersView(記事一覧, 'not-found', サーバー項目);
-    assert.equal(view.record, null);
-    assert.deepEqual(view.above.map(item => item.slug), ['writing-focus']);
-});
-
-test('buildLayersView: posts が配列でない場合は例外を投げる', () => {
-    const {buildLayersView} = 読み込む();
-    assert.throws(() => buildLayersView(null, 'a', {above: [], below: []}), /posts/);
-});
-
-const ラベル = {later: '% days later', earlier: '% days earlier', oneLater: '1 day later', oneEarlier: '1 day earlier'};
-
-test('formatGap は現在記事と相手の公開日時から経過日数の文言を作り、1 日のときは単数形を使う', () => {
-    const {formatGap} = 読み込む();
-    assert.equal(formatGap('2026-09-10T12:24:41.000Z', '2026-09-12T02:00:00.000Z', ラベル), '2 days later');
-    assert.equal(formatGap('2026-09-10T12:24:41.000Z', '2026-09-09T11:00:41.000Z', ラベル), '1 day earlier');
-    assert.equal(formatGap('2026-09-09T11:00:41.000Z', '2026-09-10T02:00:00.000Z', ラベル), '1 day later');
-    assert.equal(formatGap('2026-09-10T12:24:41.000Z', '2026-04-06T12:54:38.000Z', ラベル), '157 days earlier');
-});
-
-test('formatGap は同じ日の記事でも 0 日として文言を返し、日時が解釈できなければ null を返す', () => {
-    const {formatGap} = 読み込む();
-    assert.equal(formatGap('2026-09-09T11:00:41.000Z', '2026-09-09T12:00:00.000Z', ラベル), '0 days later');
-    assert.equal(formatGap('', '2026-09-10T02:00:00.000Z', ラベル), null);
-    assert.equal(formatGap('2026-09-09T11:00:41.000Z', 'not-a-date', ラベル), null);
+test('posts が配列でない場合は例外を投げる', () => {
+    assert.throws(() => 組み立てる(null, 'a', []), /posts/);
 });

@@ -25,17 +25,6 @@ const 引用グラフ = [
     {slug: '最初の猟', publishedAt: '2026-02-28T00:00:00Z', refs: [], inferredRefs: []}
 ];
 
-test('後の記事からの読みを新しい順に並べ、本人の引用と機械の推定を区別する', () => {
-    const readings = 関数群().collectReadings(引用グラフ);
-    assert.deepEqual(素の値(readings['最初の猟'].map(r => [r.post.slug, r.human])), [['別の続報', false], ['続報', true]]);
-});
-
-test('同じ記事からの引用と推定が重なるときは、本人の引用だけを残す', () => {
-    const readings = 関数群().collectReadings(引用グラフ);
-    assert.equal(readings['最初の猟'].filter(r => r.post.slug === '続報').length, 1);
-    assert.equal(readings['続報'], undefined);
-});
-
 test('記事どうしの関係は、引用した側とされた側の両方から引ける', () => {
     const relations = 素の値(関数群().collectRelations(引用グラフ));
     assert.deepEqual(relations['最初の猟'], {続報: 'cited', 別の続報: 'inferred'});

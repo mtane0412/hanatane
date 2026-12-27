@@ -20,7 +20,7 @@
             <p class="gh-article-record">
                 <time datetime="{{date published_at format="YYYY-MM-DD"}}">{{date published_at format="YYYY年M月D日"}}</time>
                 <span>{{authors}}</span>
-                <a href="#gh-strata-readings" data-readings-note data-current-slug="{{slug}}" data-graph-url="{{asset "graph.json"}}" data-label="{{t "Reread by % later posts"}}" hidden></a>
+                <a href="#gh-strata-readings" data-readings-note data-current-slug="{{slug}}" data-graph-url="{{asset "graph.json"}}" data-label="{{t "% related posts"}}" hidden></a>
             </p>
 
             {{> "feature-image"}}
@@ -36,8 +36,7 @@
 
     </article>
 
-    {{!-- Hyperstrata: 本文下の他記事へのリンク(直上・直下、引用、研究者の注釈)を上の層・下の層に束ねて出す(#42)。
-          発掘記録(現在記事の要約)も同じパーシャルの先頭に出る --}}
+    {{!-- AI による要約・関連記事・前後の記事 --}}
     {{> "strata-layers"}}
 
     {{#if comments}}
