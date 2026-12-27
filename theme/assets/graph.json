@@ -665,7 +665,7 @@
         {
           "slug": "welcome-cat",
           "type": "continues",
-          "reason": "welcome-catでお迎えした同じ猫が床下に迷い込んだ出来事の続報",
+          "reason": "「猫をお迎えした」で迎えた同じ猫が床下に迷い込んだ出来事の続報",
           "strength": 0.66
         },
         {
@@ -932,7 +932,7 @@
         {
           "slug": "why-ghost",
           "type": "updates",
-          "reason": "フルマネージドを理由にGhostを選んだwhy-ghostの判断を、運用コスト削減のためセルフホストへ切り替え覆した",
+          "reason": "フルマネージドを理由にGhostを選んだ以前の判断を、運用コスト削減のためセルフホストへ切り替え覆した",
           "strength": 0.86
         }
       ],
@@ -1845,7 +1845,7 @@
         {
           "slug": "2024-week1",
           "type": "continues",
-          "reason": "前回投稿（2024-week1）でXの埋め込みを使った際に気づいた不具合を報告している。",
+          "reason": "前回の「2024 week1」でXの埋め込みを使った際に気づいた不具合を報告している。",
           "strength": 0.14
         }
       ],
