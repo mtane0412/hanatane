@@ -177,6 +177,7 @@ const fakeFetch = async (input: string, init?: RequestInit) => {
 			return Response.json({
 				access_token: "access",
 				refresh_token: world.refreshToken,
+				expires_in: 14400,
 			});
 		}
 		case "api.twitch.tv":
@@ -213,7 +214,9 @@ beforeEach(async () => {
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	await database.clear();
 	await db
-		.prepare("INSERT INTO twitch_authorization VALUES ('broadcaster-1', 'r')")
+		.prepare(
+			"INSERT INTO twitch_authorization (broadcaster_id, refresh_token) VALUES ('broadcaster-1', 'r')",
+		)
 		.run();
 	world = {
 		members: new Map([[YAMADA, createMember(YAMADA)]]),
@@ -292,6 +295,32 @@ describe("全員の同期", () => {
 		await createTestSync().syncAll();
 		expect(hasRole("501")).toBe(false);
 		expect(await store.find(YAMADA)).toBeNull();
+	});
+
+	it("削除された会員のロールを確認できなければ、連携を残す", async () => {
+		world.members.clear();
+		overrides["GET /api/v10/guilds/guild-1/members"] = () =>
+			new Response("", { status: 503 });
+		await expect(createTestSync().syncAll()).rejects.toThrow();
+		expect(await store.find(YAMADA)).not.toBeNull();
+	});
+
+	it("一覧の取得後にロールが付いても、資格が無ければ外す", async () => {
+		// 一覧の時点では、付与の対象でロールは無い
+		overrides["GET /ghost/api/admin/members/"] = () => {
+			delete overrides["GET /ghost/api/admin/members/"];
+			return Response.json({
+				members: [createMember(YAMADA, { status: "paid" })],
+			});
+		};
+		world.twitchSubscribers = [];
+		// 処理の順番が来るまでに、ほかの処理がロールを付け、有料資格も無くなった
+		const waiting = runExclusive(YAMADA, async () => {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			world.discordRoles.get("501")?.add("role-1");
+		});
+		await Promise.all([waiting, createTestSync().syncAll()]);
+		expect(hasRole("501")).toBe(false);
 	});
 
 	it("一覧に無くても、個別に取得できた会員の連携は消さない", async () => {
@@ -384,6 +413,35 @@ describe("一部が失敗したとき", () => {
 		world.twitchSubscribers = [];
 		await createTestSync().syncAll();
 		expect(world.members.get(YAMADA)?.tiers).toEqual([]);
+	});
+});
+
+describe("Twitch のアクセストークン", () => {
+	it("有効な間は使い回し、発行し直さない", async () => {
+		await createTestSync().syncAll();
+		await createTestSync().syncMember(YAMADA);
+		// 発行するたびに + が増える
+		expect(world.refreshToken).toBe("r+");
+	});
+
+	it("期限が切れたら発行し直す", async () => {
+		await createTestSync().syncAll();
+		await db
+			.prepare("UPDATE twitch_authorization SET access_token_expires_at = ?1")
+			.bind(new Date().toISOString())
+			.run();
+		await createTestSync().syncAll();
+		expect(world.refreshToken).toBe("r++");
+	});
+
+	it("期限前に無効になったら、次の同期で発行し直す", async () => {
+		await createTestSync().syncAll();
+		overrides["GET /helix/subscriptions"] = () =>
+			new Response("", { status: 401 });
+		await expect(createTestSync().syncAll()).rejects.toThrow();
+		overrides = {};
+		await createTestSync().syncAll();
+		expect(world.refreshToken).toBe("r++");
 	});
 });
 

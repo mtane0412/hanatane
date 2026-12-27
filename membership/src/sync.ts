@@ -4,7 +4,7 @@
  * - `syncAll`: 定期実行。一覧をまとめて取得して判定し、変更が要る人だけを1人ずつ処理する
  * - `syncMember`: 連携・解除の直後に、その1人だけを処理する
  *
- * 適用は、必ず会員ごとの排他（RunExclusive）の中で、連携情報と Ghost の状態を取得し直して判定してから行う。
+ * 適用は、必ず会員ごとの排他（RunExclusive）の中で、連携情報と Ghost・Discord の状態を取得し直して判定してから行う。
  * 一覧の取得から適用までの間に、本人の解除や管理者の変更があり得るためである。
  */
 import type { D1Database } from "@cloudflare/workers-types";
@@ -126,7 +126,14 @@ export function createSync({
 				await failures.catch(
 					`会員 ${ghostMemberId} の同期`,
 					runExclusive(ghostMemberId, () =>
-						syncLatest(ghostMemberId, async () => snapshot),
+						syncLatest(ghostMemberId, async (link) => ({
+							twitchSubscriberIds,
+							// 順番を待つ間に、連携直後の同期がロールを変えていることがある
+							discordRoleByUserId:
+								discordRoleByUserId && link.discordUserId
+									? await discord.findRole(link.discordUserId)
+									: null,
+						})),
 					),
 				);
 			}

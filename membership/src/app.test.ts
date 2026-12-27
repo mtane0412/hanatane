@@ -7,6 +7,7 @@
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import {
 	afterAll,
+	afterEach,
 	beforeAll,
 	beforeEach,
 	describe,
@@ -59,6 +60,8 @@ beforeAll(async () => {
 	jwks = { keys: [{ ...(await exportJWK(keys.publicKey)), kid: "ghost-key" }] };
 });
 afterAll(() => database.dispose());
+// 連携直後の同期が残っていると、次のテストのデータを書き換えることがある
+afterEach(() => Promise.all(background));
 
 beforeEach(async () => {
 	// 失敗を検証するテストのログで、テスト結果が読みにくくなるのを防ぐ
@@ -513,7 +516,11 @@ describe("配信者の認可", () => {
 
 	beforeEach(() => {
 		responses["POST https://id.twitch.tv/oauth2/token"] = () =>
-			Response.json({ access_token: "a", refresh_token: "refresh-1" });
+			Response.json({
+				access_token: "a",
+				refresh_token: "refresh-1",
+				expires_in: 14400,
+			});
 	});
 
 	it("配信者のアカウントなら、更新用のトークンを保存する", async () => {
@@ -526,7 +533,7 @@ describe("配信者の認可", () => {
 		);
 		const response = await finish(url.searchParams.get("state") ?? "", cookie);
 		expect(response.status).toBe(200);
-		expect(await savedTokens()).toEqual([
+		expect(await savedTokens()).toMatchObject([
 			{ broadcaster_id: "broadcaster-1", refresh_token: "refresh-1" },
 		]);
 	});
