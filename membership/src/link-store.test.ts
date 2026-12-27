@@ -48,6 +48,7 @@ describe("アカウントの連携", () => {
 				twitchUserId: "tw-1",
 				discordUserId: "dc-1",
 				grantExpiresAt: null,
+				pendingGrantExpiresAt: null,
 			},
 		]);
 	});
@@ -86,18 +87,49 @@ describe("アカウントの連携", () => {
 describe("付与の記録", () => {
 	const expiresAt = new Date("2027-01-08T00:00:00.000Z");
 
-	it("期限を保存し、消せる", async () => {
+	it("適用待ちとして記録し、確定すると適用済みになり、消せる", async () => {
 		await store.linkAccount(YAMADA, "twitch", "tw-1");
-		await store.saveGrant(YAMADA, expiresAt);
-		expect((await store.list())[0]?.grantExpiresAt).toEqual(expiresAt);
 
-		await store.saveGrant(YAMADA, null);
-		expect((await store.list())[0]?.grantExpiresAt).toBeNull();
+		await store.beginGrant(YAMADA, expiresAt);
+		expect((await store.list())[0]).toMatchObject({
+			grantExpiresAt: null,
+			pendingGrantExpiresAt: expiresAt,
+		});
+
+		await store.confirmGrant(YAMADA);
+		expect((await store.list())[0]).toMatchObject({
+			grantExpiresAt: expiresAt,
+			pendingGrantExpiresAt: null,
+		});
+
+		await store.clearGrant(YAMADA);
+		expect((await store.list())[0]).toMatchObject({
+			grantExpiresAt: null,
+			pendingGrantExpiresAt: null,
+		});
+	});
+
+	it("延長を始めても、確定するまで適用済みの期限は残る", async () => {
+		const extendedExpiresAt = new Date("2027-01-09T00:00:00.000Z");
+		await store.linkAccount(YAMADA, "twitch", "tw-1");
+		await store.beginGrant(YAMADA, expiresAt);
+		await store.confirmGrant(YAMADA);
+		await store.beginGrant(YAMADA, extendedExpiresAt);
+		expect((await store.list())[0]).toMatchObject({
+			grantExpiresAt: expiresAt,
+			pendingGrantExpiresAt: extendedExpiresAt,
+		});
+	});
+
+	it("適用待ちの期限が無いのに確定しようとするとエラーになる", async () => {
+		await store.linkAccount(YAMADA, "twitch", "tw-1");
+		await expect(store.confirmGrant(YAMADA)).rejects.toThrow();
 	});
 
 	it("Twitch の連携を外しても記録は残る（次の同期で解除するため）", async () => {
 		await store.linkAccount(YAMADA, "twitch", "tw-1");
-		await store.saveGrant(YAMADA, expiresAt);
+		await store.beginGrant(YAMADA, expiresAt);
+		await store.confirmGrant(YAMADA);
 		await store.unlinkAccount(YAMADA, "twitch");
 		expect(await store.list()).toEqual([
 			{
@@ -105,12 +137,13 @@ describe("付与の記録", () => {
 				twitchUserId: null,
 				discordUserId: null,
 				grantExpiresAt: expiresAt,
+				pendingGrantExpiresAt: null,
 			},
 		]);
 	});
 
 	it("連携情報が無いメンバーの記録は保存できずエラーになる", async () => {
-		await expect(store.saveGrant(YAMADA, expiresAt)).rejects.toThrow();
+		await expect(store.beginGrant(YAMADA, expiresAt)).rejects.toThrow();
 	});
 });
 

@@ -28,10 +28,20 @@ export interface LinkStore {
 		provider: Provider,
 		accountId: string,
 	): Promise<LinkResult>;
-	/** 連携を外す。付与の記録は、次の同期で Ghost の付与を解除するために残す */
+	/**
+	 * 連携を外す。付与の記録は、次の同期で Ghost の付与を解除するために残す
+	 *
+	 * 注意: Discord の連携を外すときは、先に Ghost Subscriber ロールを外し、成功してから呼ぶこと。
+	 * 先に呼ぶと Discord の ID が失われ、ロールを外す相手が分からなくなる。
+	 */
 	unlinkAccount(ghostMemberId: string, provider: Provider): Promise<void>;
-	/** 同期が付与した期限を記録する。null を渡すと記録を消す */
-	saveGrant(ghostMemberId: string, expiresAt: Date | null): Promise<void>;
+	/** Ghost に付与・延長する前に、その期限を適用待ちとして記録する */
+	beginGrant(ghostMemberId: string, expiresAt: Date): Promise<void>;
+	/** Ghost の更新に成功した後に、適用待ちの期限を適用済みにする */
+	confirmGrant(ghostMemberId: string): Promise<void>;
+	/** 付与の記録を消す */
+	clearGrant(ghostMemberId: string): Promise<void>;
+	/** 連携情報をすべて消す。`unlinkAccount` と同じく、先に Discord のロールを外すこと */
 	deleteLink(ghostMemberId: string): Promise<void>;
 }
 
@@ -40,6 +50,7 @@ interface MemberLinkRow {
 	twitch_user_id: string | null;
 	discord_user_id: string | null;
 	grant_expires_at: string | null;
+	pending_grant_expires_at: string | null;
 }
 
 /** SQL に埋め込む列名。値は固定で、外部の入力は入らない */
@@ -53,7 +64,8 @@ export function createLinkStore(db: D1Database): LinkStore {
 		async list() {
 			const { results } = await db
 				.prepare(
-					`SELECT ghost_member_id, twitch_user_id, discord_user_id, grant_expires_at
+					`SELECT ghost_member_id, twitch_user_id, discord_user_id,
+						grant_expires_at, pending_grant_expires_at
 					 FROM member_links ORDER BY ghost_member_id`,
 				)
 				.all<MemberLinkRow>();
@@ -61,38 +73,38 @@ export function createLinkStore(db: D1Database): LinkStore {
 				ghostMemberId: row.ghost_member_id,
 				twitchUserId: row.twitch_user_id,
 				discordUserId: row.discord_user_id,
-				grantExpiresAt: row.grant_expires_at
-					? new Date(row.grant_expires_at)
-					: null,
+				grantExpiresAt: toDate(row.grant_expires_at),
+				pendingGrantExpiresAt: toDate(row.pending_grant_expires_at),
 			}));
 		},
 
 		async linkAccount(ghostMemberId, provider, accountId) {
 			const column = ACCOUNT_COLUMNS[provider];
-			// 確認と書き込みを1文で行い、同時に連携されても重複しないようにする。
-			// 条件に合わないときは1行も書かれず、RETURNING が空になる
-			const linked = await db
-				.prepare(
-					`INSERT INTO member_links (ghost_member_id, ${column})
-					 SELECT ?1, ?2
-					 WHERE NOT EXISTS (
-						SELECT 1 FROM member_links WHERE ${column} = ?2 AND ghost_member_id <> ?1
-					 )
-					 ON CONFLICT (ghost_member_id) DO UPDATE SET ${column} = excluded.${column}
-					 WHERE ${column} IS NULL OR ${column} = excluded.${column}
-					 RETURNING ghost_member_id`,
-				)
-				.bind(ghostMemberId, accountId)
-				.first();
-			if (linked) return "linked";
-
-			const owner = await db
-				.prepare(
-					`SELECT 1 FROM member_links WHERE ${column} = ?1 AND ghost_member_id <> ?2`,
-				)
-				.bind(accountId, ghostMemberId)
-				.first();
-			return owner ? "used-by-another-member" : "another-account-linked";
+			// 書き込みと失敗理由の確認を1つのトランザクションで行い、同時に連携・解除されても
+			// 結果が食い違わないようにする。条件に合わないときは1行も書かれず、RETURNING が空になる
+			const [linked, owner] = await db.batch([
+				db
+					.prepare(
+						`INSERT INTO member_links (ghost_member_id, ${column})
+						 SELECT ?1, ?2
+						 WHERE NOT EXISTS (
+							SELECT 1 FROM member_links WHERE ${column} = ?2 AND ghost_member_id <> ?1
+						 )
+						 ON CONFLICT (ghost_member_id) DO UPDATE SET ${column} = excluded.${column}
+						 WHERE ${column} IS NULL OR ${column} = excluded.${column}
+						 RETURNING ghost_member_id`,
+					)
+					.bind(ghostMemberId, accountId),
+				db
+					.prepare(
+						`SELECT 1 FROM member_links WHERE ${column} = ?2 AND ghost_member_id <> ?1`,
+					)
+					.bind(ghostMemberId, accountId),
+			]);
+			if (linked.results.length > 0) return "linked";
+			return owner.results.length > 0
+				? "used-by-another-member"
+				: "another-account-linked";
 		},
 
 		async unlinkAccount(ghostMemberId, provider) {
@@ -104,13 +116,13 @@ export function createLinkStore(db: D1Database): LinkStore {
 				.run();
 		},
 
-		async saveGrant(ghostMemberId, expiresAt) {
+		async beginGrant(ghostMemberId, expiresAt) {
 			const updated = await db
 				.prepare(
-					`UPDATE member_links SET grant_expires_at = ?2 WHERE ghost_member_id = ?1
-					 RETURNING ghost_member_id`,
+					`UPDATE member_links SET pending_grant_expires_at = ?2
+					 WHERE ghost_member_id = ?1 RETURNING ghost_member_id`,
 				)
-				.bind(ghostMemberId, expiresAt?.toISOString() ?? null)
+				.bind(ghostMemberId, expiresAt.toISOString())
 				.first();
 			// 記録できないまま Ghost に付与すると、同期による付与だと分からなくなる
 			if (!updated) {
@@ -120,6 +132,31 @@ export function createLinkStore(db: D1Database): LinkStore {
 			}
 		},
 
+		async confirmGrant(ghostMemberId) {
+			const updated = await db
+				.prepare(
+					`UPDATE member_links
+					 SET grant_expires_at = pending_grant_expires_at, pending_grant_expires_at = NULL
+					 WHERE ghost_member_id = ?1 AND pending_grant_expires_at IS NOT NULL
+					 RETURNING ghost_member_id`,
+				)
+				.bind(ghostMemberId)
+				.first();
+			if (!updated) {
+				throw new Error(`適用待ちの付与がありません: ${ghostMemberId}`);
+			}
+		},
+
+		async clearGrant(ghostMemberId) {
+			await db
+				.prepare(
+					`UPDATE member_links SET grant_expires_at = NULL, pending_grant_expires_at = NULL
+					 WHERE ghost_member_id = ?1`,
+				)
+				.bind(ghostMemberId)
+				.run();
+		},
+
 		async deleteLink(ghostMemberId) {
 			await db
 				.prepare("DELETE FROM member_links WHERE ghost_member_id = ?1")
@@ -127,4 +164,8 @@ export function createLinkStore(db: D1Database): LinkStore {
 				.run();
 		},
 	};
+}
+
+function toDate(value: string | null): Date | null {
+	return value === null ? null : new Date(value);
 }

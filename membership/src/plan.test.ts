@@ -26,6 +26,7 @@ const createLink = (overrides: Partial<MemberLink> = {}): MemberLink => ({
 	twitchUserId: TWITCH_USER_ID,
 	discordUserId: DISCORD_USER_ID,
 	grantExpiresAt: null,
+	pendingGrantExpiresAt: null,
 	...overrides,
 });
 
@@ -108,12 +109,25 @@ describe("Twitch サブスク中の人への付与", () => {
 	});
 
 	it("前回の延長が Ghost に届いていなければ、もう一度延長する", () => {
-		// 記録は8日まで延長済みだが、Ghost 側は古い期限（1月3日）のまま
+		// 1月8日への延長を始めたが、Ghost 側は適用済みの期限（1月3日）のまま
+		const appliedExpiresAt = new Date("2027-01-03T00:00:00.000Z");
 		const result = plan(
-			createLink({ grantExpiresAt: SEVEN_DAYS_LATER }),
-			createCompedMember(new Date("2027-01-03T00:00:00.000Z")),
+			createLink({
+				grantExpiresAt: appliedExpiresAt,
+				pendingGrantExpiresAt: SEVEN_DAYS_LATER,
+			}),
+			createCompedMember(appliedExpiresAt),
 		);
 		expect(result.ghost).toMatchObject({ kind: "extend" });
+	});
+
+	it("Ghost への付与後に記録の確定だけ失敗していても、同期の付与として扱う", () => {
+		const link = createLink({ pendingGrantExpiresAt: SEVEN_DAYS_LATER });
+		const member = createCompedMember(SEVEN_DAYS_LATER);
+		expect(plan(link, member).ghost).toEqual({ kind: "none" });
+		expect(plan(link, member, notSubscribed).ghost).toMatchObject({
+			kind: "revoke",
+		});
 	});
 
 	it("手動で無償付与した人は変更しない", () => {
@@ -139,7 +153,7 @@ describe("サブスクが終わった人の解除", () => {
 				createCompedMember(SEVEN_DAYS_LATER),
 				notSubscribed,
 			).ghost,
-		).toEqual({ kind: "revoke", tiers: [], grantExpiresAt: null });
+		).toEqual({ kind: "revoke", tiers: [] });
 	});
 
 	it("解除するときも、ほかのティアは残す", () => {
@@ -182,6 +196,22 @@ describe("サブスクが終わった人の解除", () => {
 			).ghost,
 		).toEqual({ kind: "release" });
 	});
+
+	it.each([
+		["短縮", new Date("2027-01-05T00:00:00.000Z")],
+		["延長", new Date("2027-02-01T00:00:00.000Z")],
+	])(
+		"同期が付与した後に手動で期限を%sした人は、解除せずに記録だけ消す",
+		(_, expiresAt) => {
+			expect(
+				plan(
+					createLink({ grantExpiresAt: SEVEN_DAYS_LATER }),
+					createCompedMember(expiresAt),
+					notSubscribed,
+				).ghost,
+			).toEqual({ kind: "release" });
+		},
+	);
 
 	it("すでに無料へ戻っている人は、付与の記録だけ消す", () => {
 		expect(
@@ -240,7 +270,6 @@ describe("Stripe で支払い中の人", () => {
 		).toEqual({
 			kind: "clear-expiry",
 			tiers: [{ id: COFFEE_TIER_ID, expiresAt: null }],
-			grantExpiresAt: null,
 		});
 	});
 

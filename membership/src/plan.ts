@@ -24,8 +24,10 @@ export interface MemberLink {
 	ghostMemberId: string;
 	twitchUserId: string | null;
 	discordUserId: string | null;
-	/** 同期が付与した Coffee Supporter の期限。同期による付与が無ければ null */
+	/** 同期が付与し、Ghost への適用を確認した Coffee Supporter の期限。無ければ null */
 	grantExpiresAt: Date | null;
+	/** Ghost への適用を始めたが、まだ確認できていない期限。無ければ null */
+	pendingGrantExpiresAt: Date | null;
 }
 
 /** メンバーに付いている Ghost のティア */
@@ -55,9 +57,9 @@ export interface SyncSnapshot {
  *
  * `tiers` は変更後の全ティアで、Ghost の更新 API にそのまま渡す（API は渡したティアで全体を置き換えるため）。
  *
- * 注意: `grant` / `extend` は、Ghost を更新する前に `grantExpiresAt` を保存すること。
- * 逆の順だと、保存に失敗したときに自分の付与を手動の付与と見分けられなくなる。
- * `revoke` / `clear-expiry` は、Ghost の更新に成功してから保存すること（失敗したら次の同期でやり直すため）。
+ * 注意: `grant` / `extend` は、期限を適用待ちとして記録し、Ghost を更新してから確定すること。
+ * 先に記録しないと、途中で失敗したときに同期の付与を手動の付与と見分けられなくなる。
+ * `revoke` / `clear-expiry` は、Ghost の更新に成功してから記録を消すこと（失敗したら次の同期でやり直すため）。
  */
 export type GhostAction =
 	| { kind: "none" }
@@ -69,7 +71,6 @@ export type GhostAction =
 	| {
 			kind: "revoke" | "clear-expiry";
 			tiers: MemberTier[];
-			grantExpiresAt: null;
 	  }
 	/** Ghost は変更せず、付与の記録だけを消す */
 	| { kind: "release" }
@@ -119,8 +120,10 @@ function planGhost(
 	{ link, snapshot, coffeeTierId, now }: PlanInput,
 	member: GhostMember,
 ): GhostAction {
+	const hasGrantRecord =
+		link.grantExpiresAt !== null || link.pendingGrantExpiresAt !== null;
 	const releaseIfRecorded: GhostAction = {
-		kind: link.grantExpiresAt ? "release" : "none",
+		kind: hasGrantRecord ? "release" : "none",
 	};
 	const coffeeTier = member.tiers.find((tier) => tier.id === coffeeTierId);
 	const otherTiers = member.tiers.filter((tier) => tier.id !== coffeeTierId);
@@ -133,14 +136,13 @@ function planGhost(
 			// 付与中に同じティアへ有料登録すると、Ghost は無償付与の期限をティアに残す。
 			// 放置すると期限切れの処理で支払い中のティアが外れるため、期限を消す
 			if (
-				link.grantExpiresAt &&
+				hasGrantRecord &&
 				coffeeTier?.expiresAt &&
 				member.paidTierIds.includes(coffeeTierId)
 			) {
 				return {
 					kind: "clear-expiry",
 					tiers: [...otherTiers, { id: coffeeTierId, expiresAt: null }],
-					grantExpiresAt: null,
 				};
 			}
 			return releaseIfRecorded;
@@ -152,7 +154,7 @@ function planGhost(
 			const subscribed = isTwitchSubscriber(link, snapshot);
 			if (subscribed === null) return { kind: "none" };
 			if (!subscribed) {
-				return { kind: "revoke", tiers: otherTiers, grantExpiresAt: null };
+				return { kind: "revoke", tiers: otherTiers };
 			}
 			const remainingMs =
 				(coffeeTier.expiresAt?.getTime() ?? 0) - now.getTime();
@@ -179,14 +181,15 @@ function planGhost(
 /**
  * Ghost に付いている Coffee Supporter が、同期の付与したものかを判定する
  *
- * 期限は Ghost より先に記録するため、同期による付与なら Ghost 側の期限は記録と同じか、
- * 延長に失敗した場合の古い（早い）期限になる。無期限や、記録より後の期限は手動の変更とみなす。
+ * 同期による付与なら、Ghost の期限は適用済みか適用待ちの記録と一致する。
+ * どちらとも違う期限や無期限は、手動の変更とみなす。
  */
 function isGrantedBySync(link: MemberLink, coffeeTier: MemberTier): boolean {
+	const expiresAtMs = coffeeTier.expiresAt?.getTime();
 	return (
-		link.grantExpiresAt !== null &&
-		coffeeTier.expiresAt !== null &&
-		coffeeTier.expiresAt.getTime() <= link.grantExpiresAt.getTime()
+		expiresAtMs !== undefined &&
+		(expiresAtMs === link.grantExpiresAt?.getTime() ||
+			expiresAtMs === link.pendingGrantExpiresAt?.getTime())
 	);
 }
 
