@@ -15,6 +15,9 @@
     --quiet: #626562;
     --line: #dcdedc;
     --accent: var(--ghost-accent-color, #0f5c00);
+    /* Ghost のコメント欄に渡す色。ボタンの地(文字は白)とリンクの文字の両方に使われるため、暗い画面では両方に読める中間の灰色にする。
+       実際の塗り分けは assets/js/comments.js が行い、この色はそれが当たらない箇所に出る */
+    --comments-accent: var(--ink);
     /* ロゴは濃い線画のため、暗い画面では反転して明るくする */
     --logo-filter: none;
     /* 色を直書きした埋め込み(商品カード等)に敷く紙。暗い画面でも元の配色のまま読める */
@@ -34,6 +37,7 @@
         --quiet: #a3a8a4;
         --line: #383b39;
         --accent: #9bd48f;
+        --comments-accent: #7b7e7b;
         --logo-filter: invert(1) brightness(1.4);
     }
 }
