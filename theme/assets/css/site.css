@@ -528,19 +528,6 @@ iframe {
     color-scheme: light;
 }
 
-/* コメント欄は 1 つのアクセント色をボタンの地とリンクの文字の両方に使うため、暗い地では片方が読めなくなる。
-   暗い画面では明るい紙の上に置く(明暗は親要素の文字色から判定される) */
-@media (prefers-color-scheme: dark) {
-    .gh-comments {
-        color: var(--paper-ink);
-    }
-
-    .gh-comments > * {
-        padding: 32px 24px;
-        background: var(--paper);
-    }
-}
-
 /* 画像の拡大表示は、明暗の設定によらず暗い地に出るため、文字を明るいままにする */
 .pswp {
     --color-white: var(--paper);
