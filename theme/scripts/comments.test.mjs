@@ -15,6 +15,18 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 const COMMENTS_HTML = '<div class="gh-comments"><div id="ghost-comments-root"></div><script data-ghost-comments="https://hanatane.net/" data-accent-color="#ff0000"></script></div>';
 
+/** ページに宣言されている色。渡し間違いに気づけるよう、iframe に渡す色は値をすべて変えてある */
+const PAGE_TOKENS = {
+    '--comments-accent': '#161716',
+    '--ink': '#161716',
+    '--ground': '#ffffff',
+    '--line': '#dcdedc',
+    '--accent': '#0f5c01',
+    '--paper': '#fffffe',
+    '--paper-ink': '#161717',
+    '--ghost-accent-color': '#0f5c00'
+};
+
 /**
  * comments.js をページ上で実行する。
  *
@@ -22,7 +34,8 @@ const COMMENTS_HTML = '<div class="gh-comments"><div id="ghost-comments-root"></
  * @returns {{document: Document, changeScheme: (tokens: Record<string, string>) => void}} 実行後のページと、端末の明暗を切り替える関数
  */
 function run(body) {
-    const {window} = new JSDOM(`<html style="--comments-accent: #161716; --ink: #161716"><body>${body}</body></html>`);
+    const declarations = Object.entries(PAGE_TOKENS).map(([name, value]) => `${name}: ${value}`).join('; ');
+    const {window} = new JSDOM(`<html style="${declarations}"><body>${body}</body></html>`);
     let listener = () => {};
     window.matchMedia = () => ({addEventListener: (_type, callback) => {
         listener = callback;
@@ -65,7 +78,13 @@ test('後から出る iframe にもテーマの色を渡し、明暗が変わっ
     frame.dispatchEvent(new document.defaultView.Event('load'));
     const styles = () => [...frame.contentDocument.querySelectorAll('style')].map(style => style.textContent);
     assert.equal(styles().length, 1);
-    assert.match(styles()[0], /--ink: #161716;/);
+    // スタイルが使う変数は、すべてページの値で渡っている
+    const usedTokens = new Set([...styles()[0].matchAll(/var\((--[\w-]+)\)/g)].map(match => match[1]));
+    assert.ok(usedTokens.size > 0);
+    for (const name of usedTokens) {
+        assert.ok(PAGE_TOKENS[name], `${name} がページのトークンに無い`);
+        assert.ok(styles()[0].includes(`${name}: ${PAGE_TOKENS[name]};`), `${name} が渡っていない`);
+    }
 
     changeScheme({'--ink': '#eceeec'});
     assert.equal(styles().length, 1);
