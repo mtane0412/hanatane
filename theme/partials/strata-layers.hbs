@@ -1,9 +1,9 @@
-{{!-- 本文の下に、AI による要約・関連記事・前後の記事を出す。
+{{!-- 本文の下に、関連記事・前後の記事を出す。
       - 関連記事: 現在記事との関係を各行の文言で示す。JavaScript 無しでも、本文で紹介した記事(引用タグ #ref-<slug>。
         scripts/hyperstrata-sync.mjs が自動付与する)と、この記事を紹介した後の記事は出る。
         assets/js/strata-layers.js が graph.json の注釈(posts/strata/)を足し、同じ記事を 1 行にまとめて新しい順に並べる
       - 前後の記事: 公開順の隣で、内容の関係は無いことも多いため、関連記事とは分ける
-      要約は別の記事へのリンクではないため先頭に置く。該当が無い部分は CSS(:has)で隠す。
+      該当が無い部分は CSS(:has)で隠す。
       get の limit は、Ghost が limit="all" を非推奨としているため上限 100 件とする。
       prev_post と next_post は入れ子にすると内側の文脈が隣の記事に変わるため、並べて書く --}}
 <section id="gh-strata-readings" class="gh-strata-layers gh-canvas" data-strata-layers
@@ -16,11 +16,6 @@
     data-label-revisits="{{t "Same theme"}}"
     data-label-updates-later="{{t "Rethinks this story"}}"
     data-label-updates-earlier="{{t "Before the rethink"}}">
-    <details class="gh-strata-record" data-strata-record hidden>
-        <summary class="gh-strata-layers-title">{{t "Summary by AI"}}</summary>
-        <p class="gh-strata-record-summary" data-strata-record-summary></p>
-        <p class="gh-strata-record-meta" data-strata-record-meta></p>
-    </details>
     <div class="gh-strata-layers-group">
         <h2 class="gh-strata-layers-title">{{t "Related posts"}}</h2>
         <ul class="gh-strata-layers-list" data-strata-layers-list>

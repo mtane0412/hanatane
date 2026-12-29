@@ -195,11 +195,11 @@ export function selectOrphanRefTags(tags) {
  * 合成する。`refs`(人間の引用)と異なり、注釈がまだ無い記事(strata pending)を例外にはせず
  * 空配列にする。関係先が公開記事一覧に無い場合(下書き・削除済みを指している)と自己参照は除外する。
  *
- * `summaryBySlug` を渡すと、各記事に Hyperstrata 注釈の要約(`summary`)を付ける。対応が無い記事は null にする。
+ * 注釈の要約(`summary`)は載せない。関係の候補選びなど裏側の作業だけで使い、読者には見せないため。
  * `annotatorBySlug` / `annotatedAtBySlug` を渡すと、発掘記録として注釈を書いた研究者(`annotator`)と
- * 注釈日時(`annotatedAt`)を付ける。対応が無い記事は null にする(テーマの記事ページが summary と共に掲示する)。
+ * 注釈日時(`annotatedAt`)を付ける。対応が無い記事は null にする。
  * `inferredRelationsBySlug` の各関係に `reason`(関係の理由)があれば `inferredRefs` にそのまま含め、
- * 無ければ null にする(`posts/strata/private/` の暗号化注釈は summary/reason を渡さないため)。
+ * 無ければ null にする(`posts/strata/private/` の暗号化注釈は reason を渡さないため)。
  * `strengthByRelation`(parseStrengths の結果)に強さがある関係には `strength`(0〜1)を付ける。強さは公開記事どうしの
  * 関係にしか無い(posts/src/strata-strength.ts)ので、無い関係には項目ごと付けない(テーマ側は「強さ不明」として扱う)。
  *
@@ -208,13 +208,12 @@ export function selectOrphanRefTags(tags) {
  * @param {Map<string, string[]>} params.referencedSlugsBySlug 記事 slug → 引用先 slug の対応表
  * @param {Map<string, Array<{slug: string, type: string, reason?: string}>>} [params.inferredRelationsBySlug] 記事 slug → Hyperstrata 注釈の関係先の対応表
  * @param {Map<string, number>} [params.strengthByRelation] 関係(strengthKey(from, to))→ 強さ(0〜1)の対応表
- * @param {Map<string, string>} [params.summaryBySlug] 記事 slug → Hyperstrata 注釈の要約の対応表
  * @param {Map<string, string>} [params.iconBySlug] 記事 slug → Hyperstrata 注釈の題材アイコン種別の対応表
  * @param {Map<string, string>} [params.annotatorBySlug] 記事 slug → 注釈を書いた研究者(モデル ID)の対応表
  * @param {Map<string, string>} [params.annotatedAtBySlug] 記事 slug → 注釈日時(ISO 8601)の対応表
- * @returns {{posts: Array<{slug: string, title: string, url: string, publishedAt: string, refs: string[], inferredRefs: Array<{slug: string, type: string, reason: string|null, strength?: number}>, summary: string|null, icon: string|null, annotator: string|null, annotatedAt: string|null}>}}
+ * @returns {{posts: Array<{slug: string, title: string, url: string, publishedAt: string, refs: string[], inferredRefs: Array<{slug: string, type: string, reason: string|null, strength?: number}>, icon: string|null, annotator: string|null, annotatedAt: string|null}>}}
  */
-export function buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlug = new Map(), strengthByRelation = new Map(), summaryBySlug = new Map(), iconBySlug = new Map(), annotatorBySlug = new Map(), annotatedAtBySlug = new Map()}) {
+export function buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlug = new Map(), strengthByRelation = new Map(), iconBySlug = new Map(), annotatorBySlug = new Map(), annotatedAtBySlug = new Map()}) {
     const publishedSlugs = new Set(posts.map((post) => post.slug));
     const nodes = posts.map((post) => {
         const refs = referencedSlugsBySlug.get(post.slug);
@@ -238,7 +237,6 @@ export function buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlu
             publishedAt: post.published_at,
             refs,
             inferredRefs,
-            summary: summaryBySlug.get(post.slug) ?? null,
             icon: iconBySlug.get(post.slug) ?? null,
             annotator: annotatorBySlug.get(post.slug) ?? null,
             annotatedAt: annotatedAtBySlug.get(post.slug) ?? null
@@ -276,17 +274,17 @@ export function attachPaneLayout(graph, {maxColumns}) {
 }
 
 /**
- * Hyperstrata 注釈(posts/strata/*.json)のオブジェクトから、graph.json に合成する形(slug・要約・関係先)を取り出す。
+ * Hyperstrata 注釈(posts/strata/*.json)のオブジェクトから、graph.json に合成する形(slug・関係先など。要約は含めない)を取り出す。
  *
  * `posts/strata/private/` の注釈は summary と relations[].reason が sops(`posts/.sops.yaml`)で暗号化されており、
  * このスクリプトは復号しない。`includeText: false` を渡すと、暗号文を graph.json(公開アセット)に
- * そのまま書き出してしまわないよう summary と reason を null にする。関係先の slug と type、icon(題材アイコン種別)、
+ * そのまま書き出してしまわないよう reason を null にする。関係先の slug と type、icon(題材アイコン種別)、
  * annotator(注釈を書いた研究者)、annotated_at(注釈日時)は private でも暗号化されないため
  * (`posts/.sops.yaml` の encrypted_regex は summary と reason だけ)、includeText に関わらずそのまま含める。
  *
- * @param {{slug: string, summary?: string, relations?: Array<{slug: string, type: string, reason?: string}>, icon?: string, annotator?: string, annotated_at?: string}} annotation
+ * @param {{slug: string, relations?: Array<{slug: string, type: string, reason?: string}>, icon?: string, annotator?: string, annotated_at?: string}} annotation
  * @param {{includeText: boolean}} params
- * @returns {{slug: string, summary: string|null, relations: Array<{slug: string, type: string, reason: string|null}>, icon: string|null, annotator: string|null, annotatedAt: string|null}}
+ * @returns {{slug: string, relations: Array<{slug: string, type: string, reason: string|null}>, icon: string|null, annotator: string|null, annotatedAt: string|null}}
  */
 export function parseAnnotation(annotation, {includeText}) {
     const relations = (annotation.relations ?? []).map((relation) => ({
@@ -296,7 +294,6 @@ export function parseAnnotation(annotation, {includeText}) {
     }));
     return {
         slug: annotation.slug,
-        summary: includeText ? (annotation.summary ?? null) : null,
         relations,
         icon: annotation.icon ?? null,
         annotator: annotation.annotator ?? null,
@@ -389,14 +386,14 @@ async function readStrengths() {
 
 /**
  * `posts/strata/`(公開記事の注釈)と `posts/strata/private/`(限定記事の注釈)を読み、
- * 記事 slug → Hyperstrata の関係先(`inferredRelationsBySlug`)と要約(`summaryBySlug`)の対応表を作る。
+ * 記事 slug → Hyperstrata の関係先(`inferredRelationsBySlug`)などの対応表を作る。
  *
  * `posts/strata/private/` の summary と relations[].reason は sops で暗号化されており、このスクリプトは
  * 復号しないため、parseAnnotation の includeText: false で null にする(relations[].slug/type は
  * 暗号化対象に含まれず平文のためそのまま使う)。ディレクトリが存在しない場合はそのディレクトリ分を空とする。
  * 同じ記事に再検討の注釈があれば selectLatestAnnotations で最新だけを採用する。
  *
- * @returns {Promise<{inferredRelationsBySlug: Map<string, Array<{slug: string, type: string, reason: string|null}>>, summaryBySlug: Map<string, string>, iconBySlug: Map<string, string>, annotatorBySlug: Map<string, string>, annotatedAtBySlug: Map<string, string>}>}
+ * @returns {Promise<{inferredRelationsBySlug: Map<string, Array<{slug: string, type: string, reason: string|null}>>, iconBySlug: Map<string, string>, annotatorBySlug: Map<string, string>, annotatedAtBySlug: Map<string, string>}>}
  */
 async function readInferredRelations() {
     const dirs = [
@@ -427,15 +424,11 @@ async function readInferredRelations() {
         }
     }
     const inferredRelationsBySlug = new Map();
-    const summaryBySlug = new Map();
     const iconBySlug = new Map();
     const annotatorBySlug = new Map();
     const annotatedAtBySlug = new Map();
     for (const parsed of selectLatestAnnotations(parsedAnnotations)) {
         inferredRelationsBySlug.set(parsed.slug, parsed.relations);
-        if (parsed.summary !== null) {
-            summaryBySlug.set(parsed.slug, parsed.summary);
-        }
         if (parsed.icon !== null) {
             iconBySlug.set(parsed.slug, parsed.icon);
         }
@@ -446,7 +439,7 @@ async function readInferredRelations() {
             annotatedAtBySlug.set(parsed.slug, parsed.annotatedAt);
         }
     }
-    return {inferredRelationsBySlug, summaryBySlug, iconBySlug, annotatorBySlug, annotatedAtBySlug};
+    return {inferredRelationsBySlug, iconBySlug, annotatorBySlug, annotatedAtBySlug};
 }
 
 /**
@@ -597,9 +590,9 @@ async function main() {
     const refTags = await client.getRefTags();
     await ensureRefTagDescriptions(client, refTags, dryRun);
     const prunedCount = await pruneOrphanRefTags(client, refTags, dryRun);
-    const {inferredRelationsBySlug, summaryBySlug, iconBySlug, annotatorBySlug, annotatedAtBySlug} = await readInferredRelations();
+    const {inferredRelationsBySlug, iconBySlug, annotatorBySlug, annotatedAtBySlug} = await readInferredRelations();
     const strengthByRelation = await readStrengths();
-    const graph = buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlug, strengthByRelation, summaryBySlug, iconBySlug, annotatorBySlug, annotatedAtBySlug});
+    const graph = buildGraph({posts, referencedSlugsBySlug, inferredRelationsBySlug, strengthByRelation, iconBySlug, annotatorBySlug, annotatedAtBySlug});
     const graphChanged = await writeGraphJson(attachPaneLayout(graph, {maxColumns: PANE_MAX_COLUMNS}), dryRun);
     console.log(`完了: ${updatedCount} 件の記事を更新、${prunedCount} 件の引用タグを削除${dryRun ? '予定' : ''}、graph.json は${graphChanged ? '更新' : '変更なし'}`);
 }

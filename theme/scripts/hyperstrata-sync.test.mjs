@@ -189,7 +189,7 @@ const グラフ用記事 = [
     {slug: 'correction-of-first-note', title: '最初のノートの訂正', url: 'https://example.com/correction-of-first-note/', published_at: '2026-03-01T00:00:00.000Z'}
 ];
 
-test('buildGraph: 記事を公開日の降順(同日は slug 順)に並べ、slug/title/url/publishedAt/refs/inferredRefs/summary/icon/annotator/annotatedAt を含める', () => {
+test('buildGraph: 記事を公開日の降順(同日は slug 順)に並べ、slug/title/url/publishedAt/refs/inferredRefs/icon/annotator/annotatedAt を含める', () => {
     const referencedSlugsBySlug = new Map([
         ['hyperstrata-introduction', []],
         ['digital-garden-limits', ['hyperstrata-introduction']],
@@ -199,9 +199,9 @@ test('buildGraph: 記事を公開日の降順(同日は slug 順)に並べ、slu
     const graph = buildGraph({posts: [グラフ用記事[0], グラフ用記事[2], グラフ用記事[1]], referencedSlugsBySlug});
     assert.deepEqual(graph, {
         posts: [
-            {slug: 'correction-of-first-note', title: '最初のノートの訂正', url: 'https://example.com/correction-of-first-note/', publishedAt: '2026-03-01T00:00:00.000Z', refs: ['digital-garden-limits', 'hyperstrata-introduction'], inferredRefs: [], summary: null, icon: null, annotator: null, annotatedAt: null},
-            {slug: 'digital-garden-limits', title: 'デジタルガーデンの限界', url: 'https://example.com/digital-garden-limits/', publishedAt: '2026-03-01T00:00:00.000Z', refs: ['hyperstrata-introduction'], inferredRefs: [], summary: null, icon: null, annotator: null, annotatedAt: null},
-            {slug: 'hyperstrata-introduction', title: 'Hyperstrata 紹介', url: 'https://example.com/hyperstrata-introduction/', publishedAt: '2026-01-10T00:00:00.000Z', refs: [], inferredRefs: [], summary: null, icon: null, annotator: null, annotatedAt: null}
+            {slug: 'correction-of-first-note', title: '最初のノートの訂正', url: 'https://example.com/correction-of-first-note/', publishedAt: '2026-03-01T00:00:00.000Z', refs: ['digital-garden-limits', 'hyperstrata-introduction'], inferredRefs: [], icon: null, annotator: null, annotatedAt: null},
+            {slug: 'digital-garden-limits', title: 'デジタルガーデンの限界', url: 'https://example.com/digital-garden-limits/', publishedAt: '2026-03-01T00:00:00.000Z', refs: ['hyperstrata-introduction'], inferredRefs: [], icon: null, annotator: null, annotatedAt: null},
+            {slug: 'hyperstrata-introduction', title: 'Hyperstrata 紹介', url: 'https://example.com/hyperstrata-introduction/', publishedAt: '2026-01-10T00:00:00.000Z', refs: [], inferredRefs: [], icon: null, annotator: null, annotatedAt: null}
         ]
     });
 });
@@ -294,23 +294,8 @@ test('buildGraph: inferredRefs のうち、posts に存在しない関係先slug
 });
 
 // ---------------------------------------------------------------------------
-// 記事末尾への注釈表示(要約・関係の理由)用のフィールド追加
+// 記事末尾への注釈表示(関係の理由)用のフィールド追加
 // ---------------------------------------------------------------------------
-
-test('buildGraph: summaryBySlug を渡すと各記事に summary が付き、対応が無い記事は null になる', () => {
-    const referencedSlugsBySlug = new Map([
-        ['hyperstrata-introduction', []],
-        ['digital-garden-limits', []],
-        ['correction-of-first-note', []]
-    ]);
-    const summaryBySlug = new Map([
-        ['hyperstrata-introduction', 'Hyperstrata を Ghost に実装した記事の要約。']
-    ]);
-    const graph = buildGraph({posts: グラフ用記事, referencedSlugsBySlug, summaryBySlug});
-    const 対応表 = new Map(graph.posts.map(post => [post.slug, post]));
-    assert.equal(対応表.get('hyperstrata-introduction').summary, 'Hyperstrata を Ghost に実装した記事の要約。');
-    assert.equal(対応表.get('digital-garden-limits').summary, null);
-});
 
 test('buildGraph: inferredRelationsBySlug の各関係に reason があれば inferredRefs に含め、無ければ null にする', () => {
     const referencedSlugsBySlug = new Map([
@@ -383,7 +368,7 @@ test('parseStrengths: strengths が配列でなければ例外にする', () => 
 // parseAnnotation: posts/strata/ の注釈から graph.json 合成用の形を取り出す
 // ---------------------------------------------------------------------------
 
-test('parseAnnotation: includeText:true では summary と relations[].reason をそのまま含める(posts/strata/ の平文注釈)', () => {
+test('parseAnnotation: includeText:true では relations[].reason をそのまま含め、要約は取り出さない(posts/strata/ の平文注釈)', () => {
     const annotation = {
         slug: 'hyperstrata-introduction',
         summary: 'Hyperstrata を Ghost に実装した記事の要約。',
@@ -396,7 +381,6 @@ test('parseAnnotation: includeText:true では summary と relations[].reason �
     const result = parseAnnotation(annotation, {includeText: true});
     assert.deepEqual(result, {
         slug: 'hyperstrata-introduction',
-        summary: 'Hyperstrata を Ghost に実装した記事の要約。',
         relations: [
             {slug: 'welcome-cat', type: 'continues', reason: '前回の記事として明言しているため。'}
         ],
@@ -406,7 +390,7 @@ test('parseAnnotation: includeText:true では summary と relations[].reason �
     });
 });
 
-test('parseAnnotation: includeText:false では summary と relations[].reason を null にする(posts/strata/private/ の暗号化注釈)', () => {
+test('parseAnnotation: includeText:false では relations[].reason を null にする(posts/strata/private/ の暗号化注釈)', () => {
     const annotation = {
         slug: 'i-hate-multitask',
         summary: 'ENC[AES256_GCM,data:...]', // sops による暗号文
@@ -417,7 +401,6 @@ test('parseAnnotation: includeText:false では summary と relations[].reason �
     const result = parseAnnotation(annotation, {includeText: false});
     assert.deepEqual(result, {
         slug: 'i-hate-multitask',
-        summary: null,
         relations: [
             {slug: 'diet-declaration-2023', type: 'continues', reason: null}
         ],
@@ -429,14 +412,14 @@ test('parseAnnotation: includeText:false では summary と relations[].reason �
 
 test('parseAnnotation: relations が無い注釈は空配列になる', () => {
     const result = parseAnnotation({slug: 'lonely-post'}, {includeText: true});
-    assert.deepEqual(result, {slug: 'lonely-post', summary: null, relations: [], icon: null, annotator: null, annotatedAt: null});
+    assert.deepEqual(result, {slug: 'lonely-post', relations: [], icon: null, annotator: null, annotatedAt: null});
 });
 
 // ---------------------------------------------------------------------------
 // 題材アイコン(icon)の合成
 // ---------------------------------------------------------------------------
 
-test('parseAnnotation: icon はそのまま含める(private 由来の暗号化 summary/reason とは異なり暗号化されないため includeText に関わらず通す)', () => {
+test('parseAnnotation: icon はそのまま含める(private 由来の暗号化 reason とは異なり暗号化されないため includeText に関わらず通す)', () => {
     const 平文注釈 = parseAnnotation({slug: 'welcome-cat', icon: 'cat'}, {includeText: true});
     assert.equal(平文注釈.icon, 'cat');
     const private注釈 = parseAnnotation({slug: 'welcome-cat', icon: 'cat'}, {includeText: false});
@@ -513,7 +496,6 @@ test('selectLatestAnnotations: 同じ slug の注釈が複数あれば annotated
     const 猫 = parseAnnotation({slug: 'welcome-cat', summary: '猫の要約', relations: [], annotated_at: '2026-09-10T04:00:00Z', annotator: 'claude-sonnet-5'}, {includeText: true});
     const latest = selectLatestAnnotations([再検討, 猫, 初回]);
     assert.deepEqual(latest.map(item => item.slug), ['hyperstrata', 'welcome-cat']);
-    assert.equal(latest[0].summary, '再検討の要約');
     assert.equal(latest[0].annotator, 'claude-fable-5-1');
     assert.equal(latest[0].annotatedAt, '2026-09-11T03:15:00Z');
     assert.deepEqual(latest[0].relations, [{slug: 'window-film', type: 'revisits', reason: '再検討の理由'}]);
@@ -524,7 +506,7 @@ test('selectLatestAnnotations: annotated_at が無い注釈が混ざっていれ
     assert.throws(() => selectLatestAnnotations([日時なし]), /annotated_at/);
 });
 
-test('buildGraph: 再検討の注釈を採用したとき、graph.json には最新の summary / inferredRefs / annotator / annotatedAt だけが載る(履歴は含めない)', () => {
+test('buildGraph: 再検討の注釈を採用したとき、graph.json には最新の inferredRefs / annotator / annotatedAt だけが載る(履歴も要約も含めない)', () => {
     const 初回 = parseAnnotation({slug: 'hyperstrata-introduction', summary: '初回の要約', relations: [{slug: 'digital-garden-limits', type: 'continues', reason: '初回の理由'}], annotated_at: '2026-09-10T03:00:00Z', annotator: 'claude-sonnet-5'}, {includeText: true});
     const 再検討 = parseAnnotation({slug: 'hyperstrata-introduction', summary: '再検討の要約', relations: [{slug: 'digital-garden-limits', type: 'updates', reason: '再検討の理由'}], annotated_at: '2026-09-11T03:15:00Z', annotator: 'claude-fable-5-1'}, {includeText: true});
     const latest = selectLatestAnnotations([初回, 再検討]);
@@ -537,12 +519,11 @@ test('buildGraph: 再検討の注釈を採用したとき、graph.json には最
         posts: グラフ用記事,
         referencedSlugsBySlug,
         inferredRelationsBySlug: new Map(latest.map(item => [item.slug, item.relations])),
-        summaryBySlug: new Map(latest.map(item => [item.slug, item.summary])),
         annotatorBySlug: new Map(latest.map(item => [item.slug, item.annotator])),
         annotatedAtBySlug: new Map(latest.map(item => [item.slug, item.annotatedAt]))
     });
     const 記事 = graph.posts.find(post => post.slug === 'hyperstrata-introduction');
-    assert.equal(記事.summary, '再検討の要約');
+    assert.equal('summary' in 記事, false);
     assert.equal(記事.annotator, 'claude-fable-5-1');
     assert.equal(記事.annotatedAt, '2026-09-11T03:15:00Z');
     assert.deepEqual(記事.inferredRefs, [{slug: 'digital-garden-limits', type: 'updates', reason: '再検討の理由'}]);
@@ -575,12 +556,12 @@ test('attachPaneLayout: 各記事に列(paneCol)と、引用先・推定関係�
 });
 
 test('attachPaneLayout: 入力の graph を変更せず、posts のその他の項目はそのまま残す', () => {
-    const graph = {posts: [{slug: 'only', title: '唯一の記事', refs: [], inferredRefs: [], summary: null}]};
+    const graph = {posts: [{slug: 'only', title: '唯一の記事', refs: [], inferredRefs: [], icon: null}]};
     const 複製 = JSON.stringify(graph);
     const result = attachPaneLayout(graph, {maxColumns: 8});
     assert.equal(JSON.stringify(graph), 複製);
     assert.equal(result.posts[0].title, '唯一の記事');
-    assert.equal(result.posts[0].summary, null);
+    assert.equal(result.posts[0].icon, null);
     assert.equal(result.posts[0].paneCol, 0);
     assert.deepEqual(result.posts[0].paneLanes, {});
 });
