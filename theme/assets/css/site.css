@@ -335,13 +335,13 @@ body {
     border-left: 2px solid var(--ink);
 }
 
-/* 5. 記事の下(要約・関連記事・前後の記事) */
+/* 5. 記事の下(関連記事・前後の記事) */
 .gh-strata-layers {
     row-gap: 56px;
     margin-top: 72px;
 }
 
-.gh-strata-layers:not(:has(li, [data-strata-record]:not([hidden]))),
+.gh-strata-layers:not(:has(li)),
 .gh-strata-layers-group:not(:has(li)),
 .gh-post-nav:not(:has(a)),
 .gh-strata-layers-group:not(:has(li:not([data-kind="cites"], [data-kind="cited-by"]))) .gh-strata-layers-note {
@@ -354,17 +354,6 @@ body {
     line-height: 1.6;
 }
 
-summary.gh-strata-layers-title {
-    cursor: pointer;
-}
-
-.gh-strata-record-summary {
-    margin-top: 12px;
-    font-size: 1.6rem;
-    line-height: 1.9;
-}
-
-.gh-strata-record-meta,
 .gh-strata-layer-meta {
     display: flex;
     flex-wrap: wrap;
@@ -372,10 +361,6 @@ summary.gh-strata-layers-title {
     font-size: 1.4rem;
     line-height: 1.7;
     color: var(--quiet);
-}
-
-.gh-strata-record-meta {
-    margin-top: 8px;
 }
 
 .gh-strata-layers-list {

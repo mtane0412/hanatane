@@ -1,5 +1,5 @@
 /**
- * partials/strata-layers.hbs(記事ページの本文下: 要約・関連記事・前後の記事)と
+ * partials/strata-layers.hbs(記事ページの本文下: 関連記事・前後の記事)と
  * assets/js/strata-layers.js(注釈の追加・重複の統合・並べ替え)のテスト。
  *
  * パーシャルは Ghost 本体のヘルパー群が使えないため、素の Handlebars で描画し、
@@ -104,11 +104,8 @@ test('本文で紹介した記事と、この記事を紹介した記事を、Ja
     assert.ok(行[1].includes('data-slug="hyperstrata"') && 行[1].includes('data-kind="cites"') && 行[1].includes('>Mentioned in this post<'), 行[1]);
 });
 
-test('要約(details)は関連記事より前に hidden で置き、JS が中身を入れてから表示する', () => {
-    const html = 描画({});
-    assert.ok(html.indexOf('data-strata-record') < html.indexOf('data-strata-layers-list'));
-    assert.match(html, /<details[^>]*data-strata-record[^>]*hidden/);
-    assert.ok(html.includes('Summary by AI'), html);
+test('AI の要約は読者に見せない(注釈の要約は関係の候補選びなど裏側の作業にだけ使う)', () => {
+    assert.doesNotMatch(描画({}), /<details|<summary|Summary by AI/);
 });
 
 test('JS が使う slug・graph.json の URL と、つながりの種類ごとの文言を data 属性で渡す', () => {
@@ -152,8 +149,7 @@ const 記事一覧 = [
         url: '/writing-focus/',
         publishedAt: '2026-09-12T02:00:00.000Z',
         refs: ['implementation-hyperstrata'],
-        inferredRefs: [{slug: 'implementation-hyperstrata', type: 'continues', reason: '前回明確になった分業を仕組みとして実装した続報である。'}],
-        summary: null
+        inferredRefs: [{slug: 'implementation-hyperstrata', type: 'continues', reason: '前回明確になった分業を仕組みとして実装した続報である。'}]
     },
     {
         slug: 'implementation-hyperstrata',
@@ -164,10 +160,7 @@ const 記事一覧 = [
         inferredRefs: [
             {slug: 'hyperstrata', type: 'continues', reason: '前回取り込んだ Hyperstrata の実装について続報として説明している。'},
             {slug: 'went-to-special-exhibition', type: 'revisits', reason: '企画展で見た土器の話題に別の経験から戻っている。'}
-        ],
-        summary: '地層のメタファーを素直に実装した考えを述べた記事の要約。',
-        annotator: 'claude-sonnet-5',
-        annotatedAt: '2026-09-10T13:00:00Z'
+        ]
     },
     {
         slug: 'hyperstrata',
@@ -175,8 +168,7 @@ const 記事一覧 = [
         url: '/hyperstrata/',
         publishedAt: '2026-09-09T11:00:41.000Z',
         refs: [],
-        inferredRefs: [],
-        summary: null
+        inferredRefs: []
     },
     {
         slug: 'went-to-special-exhibition',
@@ -184,8 +176,7 @@ const 記事一覧 = [
         url: '/went-to-special-exhibition/',
         publishedAt: '2026-05-01T00:00:00.000Z',
         refs: [],
-        inferredRefs: [],
-        summary: null
+        inferredRefs: []
     }
 ];
 
@@ -198,7 +189,6 @@ const 種類 = view => view.rows.map(row => [row.slug, row.kind]);
 
 test('graph.json が無くても、サーバーが描画した行をそのまま使う', () => {
     const view = 組み立てる([], 'implementation-hyperstrata', サーバーの行);
-    assert.equal(view.record, null);
     assert.deepEqual(種類(view), [['writing-focus', 'cited-by'], ['hyperstrata', 'cites']]);
 });
 
@@ -225,15 +215,6 @@ test('見直しのつながりにも時間の向きを付ける', () => {
 test('関連記事は新しい順に並べる', () => {
     const 行 = ['2026-01-01', '2026-12-01', '2026-09-01'].map(day => ({slug: day, title: day, url: `/${day}/`, publishedAt: `${day}T00:00:00.000Z`, kind: 'cites'}));
     assert.deepEqual(組み立てる([], 'implementation-hyperstrata', 行).rows.map(row => row.slug), ['2026-12-01', '2026-09-01', '2026-01-01']);
-});
-
-test('要約がある記事だけ、要約と作成者・作成日を返す', () => {
-    assert.deepEqual(組み立てる(記事一覧, 'implementation-hyperstrata', []).record, {
-        summary: '地層のメタファーを素直に実装した考えを述べた記事の要約。',
-        annotator: 'claude-sonnet-5',
-        annotatedAt: '2026-09-10T13:00:00Z'
-    });
-    assert.equal(組み立てる(記事一覧, 'hyperstrata', []).record, null);
 });
 
 test('説明が無い関係(限定記事の注釈)も行として出し、一覧に無い関係先は無視する', () => {

@@ -1,13 +1,12 @@
 /**
- * 記事ページの本文下に出す、AI による要約と関連記事。
+ * 記事ページの本文下に出す関連記事。
  *
  * partials/strata-layers.hbs は、本文で紹介した記事と、この記事を紹介した後の記事を JavaScript 無しで描画する。
  * このスクリプトは assets/graph.json の注釈(scripts/hyperstrata-sync.mjs が posts/strata/ から合成する)を読み、
- *   - 現在記事の要約を <details> に入れて表示する
- *   - 引用と注釈の関係を関連記事に足し、同じ記事を 1 行にまとめて新しい順に並べる
+ * 引用と注釈の関係を関連記事に足し、同じ記事を 1 行にまとめて新しい順に並べる。
  * - つながりの種類(kind)は、続き(continues)と見直し(updates)では相手が後の記事か前の記事かで文言が変わるため、
  *   -later / -earlier を付けて区別する
- * - 限定記事の注釈は暗号化されていて summary と reason が null になる。要約は出さず、関連記事は説明なしの行にする
+ * - 限定記事の注釈は暗号化されていて reason が null になるため、説明なしの行にする
  * - graph.json の取得に失敗しても、サーバーが描画した行は残る(失敗は console.error に出す)
  * - 本文の表示を優先するため、取得は requestIdleCallback で遅らせ低優先度で行う
  */
@@ -18,7 +17,7 @@
     }
 
     /**
-     * サーバーが描画した行と graph.json の注釈から、要約と関連記事の表示データを組み立てる。
+     * サーバーが描画した行と graph.json の注釈から、関連記事の表示データを組み立てる。
      *
      * 同じ記事に紹介と注釈の両方があるときは、つながりがより具体的に分かる注釈の種類を使う。
      * 一覧に無い関係先は無視する。
@@ -26,7 +25,7 @@
      * @param {Array<object>} posts graph.json の記事配列
      * @param {string} currentSlug 現在記事の slug
      * @param {Array<{slug: string, title: string, url: string, publishedAt: string, kind: string}>} serverRows
-     * @returns {{record: object|null, rows: Array<object>}} rows は公開日の新しい順
+     * @returns {{rows: Array<object>}} rows は公開日の新しい順
      */
     function buildRelatedView(posts, currentSlug, serverRows) {
         if (!Array.isArray(posts)) {
@@ -76,11 +75,6 @@
             });
         }
         return {
-            record: current && current.summary ? {
-                summary: current.summary,
-                annotator: current.annotator || null,
-                annotatedAt: current.annotatedAt || null
-            } : null,
             rows: Array.from(rows.values()).sort(function (a, b) {
                 return Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
             })
@@ -152,22 +146,6 @@
         return item;
     }
 
-    function renderRecord(section, record) {
-        const details = section.querySelector('[data-strata-record]');
-        const meta = details.querySelector('[data-strata-record-meta]');
-        details.querySelector('[data-strata-record-summary]').textContent = record.summary;
-        meta.textContent = '';
-        if (record.annotator) {
-            const annotator = document.createElement('span');
-            annotator.textContent = record.annotator;
-            meta.appendChild(annotator);
-        }
-        if (record.annotatedAt) {
-            meta.appendChild(createTime(record.annotatedAt));
-        }
-        details.hidden = false;
-    }
-
     function init(section) {
         const list = section.querySelector('[data-strata-layers-list]');
         const schedule = window.requestIdleCallback || function (callback) {
@@ -176,9 +154,6 @@
         schedule(function () {
             loadPosts(section.dataset.strataGraphUrl).then(function (posts) {
                 const view = buildRelatedView(posts, section.dataset.currentSlug, readRows(list));
-                if (view.record) {
-                    renderRecord(section, view.record);
-                }
                 list.replaceChildren.apply(list, view.rows.map(function (row) {
                     return renderRow(section, row);
                 }));
