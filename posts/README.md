@@ -208,7 +208,7 @@ hanatane.net は [Hyperstrata](https://strata.orito-itsuki.graphics/introduction
 - 再検討の注釈は差分ではなく完全な注釈（`summary`・`relations`・`icon` すべて）として書きます。読む側は 1 ファイルで完結します。
 - Ghost の slug はドットを含まないため、ファイル名は最初のドットで slug とスタンプに分かれます。ディレクトリ構成を変えないので、`.sops.yaml` の暗号化ルールと `.gitignore` はそのまま当てはまります。
 - `strata check` は「再検討には初回の注釈がある」「再検討の `annotated_at` は初回より後（同時刻も不可）」「ファイル名のスタンプと `annotated_at` が一致する」を検査します。
-- `strata catalog` の要約と、`hyperstrata-sync` workflow が作る `theme/assets/graph.json` は、記事ごとに `annotated_at` が最新の注釈を採用します。履歴は graph.json に含めません（過去の解釈はリポジトリに残ります）。注釈の要約も graph.json には含めません。関係の候補選びや強さの計算など、裏側の作業だけで使うためです。
+- `strata catalog` の要約と、`hyperstrata-sync` workflow が作る `theme/assets/graph.json` は、記事ごとに `annotated_at` が最新の注釈を採用します。履歴は graph.json に含めません（過去の解釈はリポジトリに残ります）。注釈の `summary`・`annotator`・`annotated_at` も graph.json には含めません。関係の候補選びや最新の注釈の判定など、裏側の作業だけで使うためです。
 - 限定記事の再検討は `strata/private/<slug>.<スタンプ>.plain.json` に書き、`pnpm --filter ./posts strata encrypt <slug>.<スタンプ>` で暗号化します。
 
 ### コマンド
